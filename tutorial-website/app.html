@@ -51,12 +51,8 @@
   }
 
   /* ---------- ONLINE PRESENCE BAR ---------- */
-  .online-bar {
-    display: flex; align-items: center; gap: 6px; margin-right: 6px;
-  }
-  .online-avatar-wrap {
-    position: relative; display: inline-block; cursor: pointer;
-  }
+  .online-bar { display: flex; align-items: center; gap: 6px; margin-right: 6px; }
+  .online-avatar-wrap { position: relative; display: inline-block; cursor: pointer; }
   .online-avatar {
     width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
     border: 2px solid #22c55e; background: #2563eb;
@@ -102,11 +98,30 @@
   main.sidebar-collapsed { margin-left: 0; width: 100%; }
 
   .dash-header {
-    margin-bottom: 24px; display: flex; justify-content: space-between;
-    align-items: center; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 20px; display: flex; justify-content: space-between;
+    align-items: flex-start; flex-wrap: wrap; gap: 12px;
   }
   .dash-header h1 { font-size: 25px; margin-bottom: 4px; }
   .dash-header p { color: var(--text-muted); font-size: 14.5px; }
+
+  /* Search Bar */
+  .dash-search-row {
+    margin-bottom: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1; min-width: 240px; max-width: 480px; position: relative;
+  }
+  .search-box input {
+    width: 100%; padding: 10px 14px 10px 38px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .2s;
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.15); }
+  .search-box .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 15px; color: var(--text-muted); pointer-events: none;
+  }
 
   .main-cards {
     display: grid;
@@ -239,9 +254,7 @@
     border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
     background: #ffffff;
   }
-  .uploaded-iframe {
-    width: 100%; height: 100%; border: none; display: block;
-  }
+  .uploaded-iframe { width: 100%; height: 100%; border: none; display: block; }
 
   /* ---------- COMMENTS PANEL ---------- */
   .comments-panel {
@@ -316,9 +329,7 @@
   .comment-form button:disabled { opacity: 0.6; cursor: not-allowed; }
 
   /* ---------- RICH NOTEPAD ---------- */
-  .notepad-layout {
-    display: flex; gap: 18px; height: calc(100vh - 190px); min-height: 540px;
-  }
+  .notepad-layout { display: flex; gap: 18px; height: calc(100vh - 190px); min-height: 540px; }
   .notes-list-panel {
     width: 260px; flex-shrink: 0; background: var(--card);
     border: 1px solid var(--border); border-radius: 14px; padding: 14px;
@@ -352,8 +363,7 @@
   }
   .editor-toolbar button, .editor-toolbar select {
     background: #3c3c3c; color: #e2e8f0; border: 1px solid #4a4a4a;
-    padding: 4px 9px; border-radius: 5px; font-size: 12px; cursor: pointer;
-    font-weight: 600;
+    padding: 4px 9px; border-radius: 5px; font-size: 12px; cursor: pointer; font-weight: 600;
   }
   .editor-toolbar button:hover { background: #0e639c; border-color: #1177bb; }
   .editor-toolbar select { padding: 4px 6px; }
@@ -361,10 +371,7 @@
     flex: 1; overflow-y: auto; padding: 18px 22px; background: #1e1e1e;
     color: #d4d4d4; font-size: 14.5px; line-height: 1.7; outline: none;
   }
-  .rich-editor-content:empty:before {
-    content: attr(data-placeholder);
-    color: #6b7280;
-  }
+  .rich-editor-content:empty:before { content: attr(data-placeholder); color: #6b7280; }
   .rich-editor-content h1 { font-size: 22px; color: #fff; margin: 12px 0 8px; }
   .rich-editor-content h2 { font-size: 18px; color: #38bdf8; margin: 10px 0 6px; }
   .rich-editor-content h3 { font-size: 15.5px; color: #c084fc; margin: 8px 0 5px; }
@@ -383,9 +390,7 @@
     background: #0f172a; color: #f472b6; padding: 2px 5px;
     border-radius: 4px; font-family: 'Consolas', monospace; font-size: 13px;
   }
-  .rich-editor-content pre code {
-    background: transparent; color: inherit; padding: 0;
-  }
+  .rich-editor-content pre code { background: transparent; color: inherit; padding: 0; }
 
   .editor-statusbar {
     display: flex; justify-content: space-between; align-items: center;
@@ -407,7 +412,7 @@
   .modal h2 { font-size: 18px; color: var(--accent); margin-bottom: 14px; }
   .modal .input-group { margin-bottom: 12px; }
   .modal label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
-  .modal input[type="text"], .modal input[type="password"] {
+  .modal input[type="text"], .modal input[type="password"], .modal select {
     width: 100%; padding: 9px 11px; background: var(--bg);
     border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13.5px;
   }
@@ -416,7 +421,7 @@
     border: 1px solid var(--border); border-radius: 8px; color: var(--text);
     font-family: 'Consolas', monospace; font-size: 12.5px; line-height: 1.5;
   }
-  .modal input:focus, .modal textarea:focus { outline: none; border-color: var(--accent); }
+  .modal input:focus, .modal textarea:focus, .modal select:focus { outline: none; border-color: var(--accent); }
   .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
   .modal-actions button { flex: 1; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
   .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; border: none; }
@@ -493,6 +498,15 @@
       </div>
       <button class="icon-btn" id="uploadBtnMain" onclick="openUploadModal()" style="display:none;">📤 Upload HTML Section</button>
     </div>
+
+    <!-- Search Bar -->
+    <div class="dash-search-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sectionSearchInput" placeholder="Search sections by title or description..." oninput="renderCards()">
+      </div>
+    </div>
+
     <div class="main-cards" id="cardsContainer">
       <p style="color:var(--text-muted);">Loading sections from cloud...</p>
     </div>
@@ -614,12 +628,32 @@
   </div>
 </div>
 
+<!-- UPLOAD MODAL WITH ICON PICKER -->
 <div class="modal-overlay" id="uploadModal">
   <div class="modal">
     <h2>📤 Upload New HTML Section</h2>
     <div class="input-group">
       <label>Section Name</label>
       <input type="text" id="uploadSectionName" placeholder="e.g., Selenium Guide">
+    </div>
+    <div class="input-group">
+      <label>Select Icon for this Section</label>
+      <select id="uploadIconSelect">
+        <option value="📄">📄 Document</option>
+        <option value="🧪">🧪 Pytest / Testing</option>
+        <option value="🔍">🔍 XPath / Search</option>
+        <option value="🐍">🐍 Python</option>
+        <option value="☕">☕ Java</option>
+        <option value="#️⃣">#️⃣ C#</option>
+        <option value="🎭">🎭 Playwright</option>
+        <option value="⚙️">⚙️ Setup / Config</option>
+        <option value="📝">📝 Notes / Guide</option>
+        <option value="🚀">🚀 Automation</option>
+        <option value="💡">💡 Tips / Ideas</option>
+        <option value="🛠️">🛠️ Tools / Utils</option>
+        <option value="📊">📊 Reports / Data</option>
+        <option value="🧵">🧵 String Problems</option>
+      </select>
     </div>
     <div class="input-group">
       <label>Select HTML File (.html)</label>
@@ -671,8 +705,8 @@
     initApp();
   }
 
-  // ================= ONLINE PRESENCE (REALTIME + LIGHTWEIGHT) =================
-  const INACTIVITY_LIMIT = 2 * 60 * 1000; // 2 minutes
+  // ================= ONLINE PRESENCE =================
+  const INACTIVITY_LIMIT = 2 * 60 * 1000;
   let heartbeatTimer = null;
   let presenceUnsub = null;
   let lastActivity = Date.now();
@@ -869,7 +903,7 @@
     }
   }
 
-  // ================= SECTIONS =================
+  // ================= SECTIONS + SEARCH =================
   const DEFAULT_SECTIONS = [
     {
       id: 'pytest',
@@ -937,13 +971,26 @@
     }
   }
 
-  function renderCards() {
+  window.renderCards = function() {
     const container = document.getElementById('cardsContainer');
     const navContainer = document.getElementById('dynamicNavLinks');
+    const searchVal = (document.getElementById('sectionSearchInput')?.value || '').trim().toLowerCase();
+
     container.innerHTML = '';
     navContainer.innerHTML = '';
 
-    sectionsCache.forEach(sec => {
+    const filtered = sectionsCache.filter(sec => {
+      if (!searchVal) return true;
+      return (sec.name || '').toLowerCase().includes(searchVal) ||
+             (sec.description || '').toLowerCase().includes(searchVal);
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-muted);">No matching sections found.</p>';
+      return;
+    }
+
+    filtered.forEach(sec => {
       const card = document.createElement('div');
       card.className = 'big-card';
       card.innerHTML = `
@@ -953,8 +1000,8 @@
           <button class="tiny-btn del" onclick="event.stopPropagation(); deleteSection('${sec.id}')">🗑️ Delete</button>
         </div>` : ''}
         <div class="card-icon">${sec.icon || '📄'}</div>
-        <h2>${sec.name}</h2>
-        <p>${sec.description || 'Custom section'}</p>
+        <h2>${escapeHtml(sec.name)}</h2>
+        <p>${escapeHtml(sec.description || 'Custom section')}</p>
         <div class="enter-btn">Open Section →</div>
       `;
       card.addEventListener('click', () => openSection(sec.id));
@@ -968,7 +1015,7 @@
     });
 
     attachCopyButtons();
-  }
+  };
 
   window.goHome = function() {
     document.getElementById('dashboardView').classList.add('active');
@@ -995,8 +1042,8 @@
     if (sec.isFullHtml || (sec.content && /<html[\s>]/i.test(sec.content))) {
       detailEl.innerHTML = `
         <div class="hero">
-          <h1>${sec.icon || '📄'} ${sec.name}</h1>
-          <p>${sec.description || ''}</p>
+          <h1>${sec.icon || '📄'} ${escapeHtml(sec.name)}</h1>
+          <p>${escapeHtml(sec.description || '')}</p>
         </div>
         <div class="uploaded-iframe-wrap">
           <iframe class="uploaded-iframe" id="uploadedContentFrame"></iframe>
@@ -1019,8 +1066,8 @@
     } else {
       detailEl.innerHTML = `
         <div class="hero">
-          <h1>${sec.icon || '📄'} ${sec.name}</h1>
-          <p>${sec.description || ''}</p>
+          <h1>${sec.icon || '📄'} ${escapeHtml(sec.name)}</h1>
+          <p>${escapeHtml(sec.description || '')}</p>
         </div>
         ${sec.content || ''}
       `;
@@ -1309,7 +1356,7 @@
     } catch (err) { alert('Delete failed: ' + err.message); }
   };
 
-  // ================= RENAME / DELETE / UPLOAD / EDIT / USERS =================
+  // ================= RENAME / DELETE / UPLOAD (ICON) / EDIT / USERS =================
   window.renameSection = async function(id) {
     if (!window.IS_ADMIN) return;
     const sec = sectionsCache.find(s => s.id === id);
@@ -1337,12 +1384,14 @@
     if (!window.IS_ADMIN) return;
     document.getElementById('uploadModal').classList.add('open');
     document.getElementById('uploadSectionName').value = '';
+    document.getElementById('uploadIconSelect').value = '📄';
     document.getElementById('htmlFileInput').value = '';
     document.getElementById('uploadMsg').textContent = '';
   };
 
   window.handleHtmlUpload = function() {
     const name = document.getElementById('uploadSectionName').value.trim();
+    const icon = document.getElementById('uploadIconSelect').value || '📄';
     const fileInput = document.getElementById('htmlFileInput');
     const msg = document.getElementById('uploadMsg');
     if (!name) { msg.textContent = '❌ Please enter a section name'; return; }
@@ -1359,7 +1408,7 @@
         const newId = 'custom-' + Date.now();
         await setDoc(doc(db, "sections", newId), {
           name: name,
-          icon: '📄',
+          icon: icon,
           description: desc,
           content: fullHtml,
           isFullHtml: true
