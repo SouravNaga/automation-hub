@@ -52,30 +52,30 @@
   }
 
   /* ---------- ONLINE PRESENCE + UNREAD BADGE ---------- */
-  .online-bar { display: flex; align-items: center; gap: 6px; margin-right: 4px; }
+  .online-bar { display: flex; align-items: center; gap: 5px; margin-right: 4px; }
   .online-avatar-wrap { position: relative; display: inline-block; cursor: pointer; transition: transform .15s; }
   .online-avatar-wrap:hover { transform: scale(1.1); }
   .online-avatar {
-    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
     border: 2px solid #22c55e; background: #2563eb;
   }
   .online-dot {
     position: absolute; bottom: 0; right: 0;
-    width: 9px; height: 9px; background: #22c55e;
+    width: 8px; height: 8px; background: #22c55e;
     border: 2px solid var(--bg2); border-radius: 50%;
   }
   .unread-badge {
-    position: absolute; top: -6px; right: -6px;
-    background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
-    min-width: 17px; height: 17px; border-radius: 10px;
+    position: absolute; top: -5px; right: -5px;
+    background: #ef4444; color: #fff; font-size: 9px; font-weight: 800;
+    min-width: 15px; height: 15px; border-radius: 10px;
     display: none; align-items: center; justify-content: center;
-    padding: 0 4px; border: 2px solid var(--bg2);
+    padding: 0 3px; border: 2px solid var(--bg2);
     box-shadow: 0 2px 6px rgba(0,0,0,0.4);
   }
   .unread-badge.show { display: inline-flex; }
   .online-more {
-    font-size: 11px; color: var(--text-muted); font-weight: 600;
-    background: var(--bg); padding: 2px 6px; border-radius: 12px;
+    font-size: 10px; color: var(--text-muted); font-weight: 600;
+    background: var(--bg); padding: 2px 5px; border-radius: 12px;
     border: 1px solid var(--border);
   }
 
@@ -492,15 +492,19 @@
     .detail-layout { flex-direction: column; }
     .comments-panel { width: 100%; position: static; max-height: none; }
   }
+
   @media (max-width: 900px) {
     .topbar { padding: 0 8px; gap: 4px; }
     .brand { display: none; }
-    .online-bar { gap: 4px; }
-    .online-avatar { width: 26px; height: 26px; }
+    /* মোবাইলে অনলাইন বার দেখাবে কিন্তু কমপ্যাক্ট */
+    .online-bar { display: flex; gap: 4px; margin-right: 2px; }
+    .online-avatar { width: 24px; height: 24px; border-width: 1.5px; }
+    .online-dot { width: 7px; height: 7px; border-width: 1.5px; }
+    .unread-badge { top: -4px; right: -4px; min-width: 14px; height: 14px; font-size: 8.5px; }
     .top-actions { gap: 4px; }
-    .top-actions .icon-btn, .top-actions .btn-danger { padding: 5px 8px; font-size: 11.5px; }
+    .top-actions .icon-btn, .top-actions .btn-danger { padding: 5px 7px; font-size: 11px; }
     .top-actions .hide-sm { display: none !important; }
-    .top-actions a span#userDisplay { max-width: 65px; font-size: 11.5px; }
+    .top-actions a span#userDisplay { max-width: 60px; font-size: 11px; }
 
     .sidebar { transform: translateX(-100%); width: 255px; }
     .sidebar.open { transform: translateX(0); }
@@ -675,7 +679,7 @@
   </div>
 </main>
 
-<!-- CHAT WIDGET (Bottom-Left) -->
+<!-- CHAT WIDGET -->
 <div id="chatWidget" class="chat-widget">
   <div class="chat-header">
     <img id="chatWithAvatar" src="" alt="avatar">
@@ -789,7 +793,7 @@
     initApp();
   }
 
-  // ================= IMPROVED TONG TONG SOUND =================
+  // ================= TONG TONG SOUND =================
   let audioCtx = null;
   function unlockAudio() {
     try {
@@ -828,7 +832,7 @@
     } catch (e) { console.warn('Sound failed:', e); }
   }
 
-  // ================= ONLINE PRESENCE + GLOBAL CHAT =================
+  // ================= ONLINE PRESENCE + CHAT =================
   const INACTIVITY_LIMIT = 2 * 60 * 1000;
   let heartbeatTimer = null;
   let presenceUnsub = null;
@@ -883,7 +887,7 @@
         }
       });
       await Promise.all(deletions);
-    } catch (e) { console.warn('Chat cleanup on logout failed:', e); }
+    } catch (e) {}
   }
 
   async function logout() {
@@ -959,7 +963,7 @@
     }, (err) => {});
   }
 
-  // ================= CHAT FUNCTIONS (FIXED) =================
+  // ================= CHAT FUNCTIONS =================
   function getChatId(u1, u2) {
     return [u1, u2].sort().join('_');
   }
@@ -1010,7 +1014,7 @@
                 messagesEl.scrollTop = messagesEl.scrollHeight;
               }
             },
-            (err) => console.warn('Chat message listener error:', err)
+            (err) => {}
           );
         }
       });
@@ -1037,7 +1041,6 @@
     const messagesEl = document.getElementById('chatMessages');
     messagesEl.innerHTML = '<p style="color:var(--text-muted);font-size:12.5px;">Loading chat...</p>';
 
-    // Always fetch current messages immediately so never stuck on Loading
     try {
       const snap = await getDocs(collection(db, "temp_chats", chatId, "messages"));
       const msgs = [];
@@ -1078,7 +1081,7 @@
         );
         await Promise.all(deletions);
         await deleteDoc(doc(db, "temp_chats", chatId));
-      } catch (e) { console.warn('Chat cleanup failed:', e); }
+      } catch (e) {}
     }
   };
 
