@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — Automation Hub</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0f172a; --bg2: #1e293b; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --text-muted: #94a3b8; --accent: #38bdf8; --purple: #a855f7;
+  }
+  :root[data-theme="light"] {
+    --bg: #f1f5f9; --bg2: #ffffff; --card: #ffffff; --border: #e2e8f0;
+    --text: #1e293b; --text-muted: #64748b; --accent: #2563eb; --purple: #7c3aed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, 'Noto Sans Bengali', sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+  }
+
+  .profile-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; width: 100%; max-width: 460px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4); position: relative;
+  }
+  .profile-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    text-decoration: none; margin-bottom: 20px;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .avatar-section { text-align: center; margin-bottom: 24px; }
+  .avatar-img {
+    width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--accent); margin-bottom: 12px; background: var(--bg);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .avatar-label {
+    display: inline-block; background: var(--bg); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+    color: var(--accent);
+  }
+  .avatar-label:hover { border-color: var(--accent); }
+  #photoInput { display: none; }
+
+  .input-group { margin-bottom: 16px; }
+  .input-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .input-group input {
+    width: 100%; padding: 11px 13px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14.5px;
+  }
+  .input-group input:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  }
+  .btn:hover { opacity: 0.95; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { text-align: center; font-size: 13.5px; min-height: 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="profile-card">
+  <a href="app.html" class="back-btn">← Back to Dashboard</a>
+
+  <div class="avatar-section">
+    <img id="avatarPreview" class="avatar-img" alt="Profile Picture">
+    <br>
+    <label for="photoInput" class="avatar-label">📷 Change Photo</label>
+    <input type="file" id="photoInput" accept="image/*">
+  </div>
+
+  <form id="profileForm">
+    <div class="input-group">
+      <label>Username (fixed)</label>
+      <input type="text" id="usernameDisplay" disabled style="opacity:0.6;">
+    </div>
+    <div class="input-group">
+      <label>Display Name</label>
+      <input type="text" id="displayNameInput" placeholder="Enter your name" required>
+    </div>
+    <button type="submit" class="btn" id="saveBtn">Save Changes</button>
+    <p id="msg" class="msg"></p>
+  </form>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBuGnYELTXKGxnjiJeFJrEQukx9ZqqZlBA",
+    authDomain: "automation-hub-db.firebaseapp.com",
+    projectId: "automation-hub-db",
+    storageBucket: "automation-hub-db.firebasestorage.app",
+    messagingSenderId: "1061706114035",
+    appId: "1:1061706114035:web:01acbe0d34295fc20b2886",
+    measurementId: "G-M9CNSL1B1T"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Theme sync
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+
+  // Auth check
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'index.html';
+
+  const msg = document.getElementById('msg');
+  const username = currentUser.username;
+  document.getElementById('usernameDisplay').value = username;
+
+  // Default avatar SVG
+  function defaultAvatar(name) {
+    const initial = (name || 'U').charAt(0).toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+      <rect width="100%" height="100%" fill="#2563eb"/>
+      <text x="50%" y="55%" font-size="52" fill="#fff" font-family="Arial" text-anchor="middle" dominant-baseline="middle">${initial}</text>
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  let newPhotoBase64 = null;
+
+  // Load existing data from Firestore
+  async function loadProfile() {
+    try {
+      const snap = await getDoc(doc(db, "users", username));
+      if (snap.exists()) {
+        const data = snap.data();
+        document.getElementById('displayNameInput').value = data.displayName || username;
+        document.getElementById('avatarPreview').src = data.photo || defaultAvatar(username);
+      } else {
+        document.getElementById('displayNameInput').value = username;
+        document.getElementById('avatarPreview').src = defaultAvatar(username);
+      }
+    } catch (err) {
+      msg.style.color = '#f87171';
+      msg.textContent = '⚠️ Error loading profile';
+    }
+  }
+
+  // Image preview & resize to 160x160 base64
+  document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const size = 160;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        // Crop center square
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        newPhotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('avatarPreview').src = newPhotoBase64;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Save profile
+  document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    const newName = document.getElementById('displayNameInput').value.trim();
+    if (!newName) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    msg.textContent = '';
+
+    try {
+      const updateData = { displayName: newName };
+      if (newPhotoBase64) updateData.photo = newPhotoBase64;
+
+      await updateDoc(doc(db, "users", username), updateData);
+
+      // Update local storage display name
+      currentUser.displayName = newName;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+      msg.style.color = '#4ade80';
+      msg.textContent = '✅ Profile updated successfully!';
+    } catch (err) {
+      console.error(err);
+      msg.style.color = '#f87171';
+      msg.textContent = '❌ Failed to save: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Changes';
+    }
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>
