@@ -50,6 +50,28 @@
     white-space: nowrap;
   }
 
+  /* ---------- ONLINE PRESENCE BAR ---------- */
+  .online-bar {
+    display: flex; align-items: center; gap: 6px; margin-right: 6px;
+  }
+  .online-avatar-wrap {
+    position: relative; display: inline-block; cursor: pointer;
+  }
+  .online-avatar {
+    width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #22c55e; background: #2563eb;
+  }
+  .online-dot {
+    position: absolute; bottom: 0; right: 0;
+    width: 9px; height: 9px; background: #22c55e;
+    border: 2px solid var(--bg2); border-radius: 50%;
+  }
+  .online-more {
+    font-size: 11px; color: var(--text-muted); font-weight: 600;
+    background: var(--bg); padding: 3px 7px; border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
   /* ---------- SIDEBAR ---------- */
   .sidebar {
     position: fixed; top: 60px; left: 0; width: 265px; height: calc(100vh - 60px);
@@ -439,6 +461,8 @@
     <div class="brand" onclick="goHome()">🚀 Automation Hub</div>
   </div>
   <div class="top-actions">
+    <div class="online-bar" id="onlineBar" title="Online Users"></div>
+
     <a href="profile.html" title="My Profile" style="display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--text);background:var(--bg);padding:4px 10px;border-radius:20px;border:1px solid var(--border);">
       <img id="topAvatar" src="" alt="Avatar" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);background:#2563eb;">
       <span id="userDisplay" style="font-size:13px;font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
@@ -534,7 +558,6 @@
           <span id="noteMeta" style="font-size:12px;color:#9ca3af;white-space:nowrap;"></span>
         </div>
 
-        <!-- Rich Text Toolbar -->
         <div class="editor-toolbar">
           <select onchange="formatBlock(this.value); this.selectedIndex=0;">
             <option value="">Format ▾</option>
@@ -625,7 +648,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { 
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-    query, where
+    query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -648,6 +671,112 @@
     initApp();
   }
 
+  // ================= ONLINE PRESENCE (REALTIME + LIGHTWEIGHT) =================
+  const INACTIVITY_LIMIT = 2 * 60 * 1000; // 2 minutes
+  let heartbeatTimer = null;
+  let presenceUnsub = null;
+  let lastActivity = Date.now();
+  let usersPhotoCache = {};
+
+  function updateLastActivity() { lastActivity = Date.now(); }
+  ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, updateLastActivity, { passive: true });
+  });
+
+  async function setPresence(online) {
+    try {
+      await setDoc(doc(db, "presence", currentUser.username), {
+        username: currentUser.username,
+        displayName: currentUser.displayName || currentUser.username,
+        isOnline: online,
+        lastSeen: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      console.warn('Presence update failed:', e);
+    }
+  }
+
+  function startHeartbeat() {
+    setPresence(true);
+    heartbeatTimer = setInterval(() => {
+      if (Date.now() - lastActivity > INACTIVITY_LIMIT) {
+        setPresence(false);
+      } else {
+        setPresence(true);
+      }
+    }, 20000);
+  }
+
+  window.addEventListener('beforeunload', () => { setPresence(false); });
+
+  async function logout() {
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    if (presenceUnsub) presenceUnsub();
+    await setPresence(false);
+    localStorage.removeItem('currentUser');
+    window.location.href = 'index.html';
+  }
+  window.logout = logout;
+
+  async function loadUsersPhotoCache() {
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      snap.forEach(d => {
+        const data = d.data();
+        usersPhotoCache[d.id] = {
+          displayName: data.displayName || d.id,
+          photo: data.photo || ''
+        };
+      });
+    } catch (e) {
+      console.warn('Users photo cache load failed:', e);
+    }
+  }
+
+  function listenPresence() {
+    const onlineBar = document.getElementById('onlineBar');
+    if (presenceUnsub) presenceUnsub();
+
+    presenceUnsub = onSnapshot(collection(db, "presence"), (snap) => {
+      const now = Date.now();
+      const onlineUsers = [];
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.isOnline && now - (data.lastSeen || 0) < INACTIVITY_LIMIT + 30000) {
+          onlineUsers.push({ username: d.id, ...data });
+        }
+      });
+
+      const others = onlineUsers.filter(u => u.username !== currentUser.username);
+      if (others.length === 0) {
+        onlineBar.innerHTML = '';
+        return;
+      }
+
+      const maxShow = 5;
+      let html = others.slice(0, maxShow).map(u => {
+        const cached = usersPhotoCache[u.username] || {};
+        const photo = cached.photo || '';
+        const avatar = photo.startsWith('data:image')
+          ? photo
+          : makeInitialAvatar(u.displayName || u.username);
+        return `
+          <div class="online-avatar-wrap" title="${escapeHtml(u.displayName || u.username)} — Online">
+            <img src="${avatar}" class="online-avatar" alt="online">
+            <span class="online-dot"></span>
+          </div>
+        `;
+      }).join('');
+
+      if (others.length > maxShow) {
+        html += `<span class="online-more">+${others.length - maxShow}</span>`;
+      }
+      onlineBar.innerHTML = html;
+    }, (err) => {
+      console.warn('Presence listen failed:', err);
+    });
+  }
+
   function initApp() {
     const IS_ADMIN = currentUser.username === 'sourav';
     window.IS_ADMIN = IS_ADMIN;
@@ -668,13 +797,18 @@
 
     loadTopProfile();
     loadSections();
+
+    loadUsersPhotoCache().then(() => {
+      try {
+        startHeartbeat();
+        listenPresence();
+      } catch (err) {
+        console.warn('Presence system failed:', err);
+      }
+    });
   }
 
-  window.logout = function() {
-    localStorage.removeItem('currentUser');
-    window.location.href = 'index.html';
-  };
-
+  // ================= THEME / UI TOGGLES =================
   window.toggleSidebar = function() {
     const sb = document.getElementById('sidebar');
     const main = document.getElementById('mainArea');
@@ -727,6 +861,7 @@
         avatarEl.src = (d.photo && d.photo.startsWith('data:image')) ? d.photo : makeInitialAvatar(displayName);
         currentUser.displayName = displayName;
         localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        setPresence(true);
       }
     } catch (err) {
       console.warn('Profile load failed:', err);
@@ -734,6 +869,7 @@
     }
   }
 
+  // ================= SECTIONS =================
   const DEFAULT_SECTIONS = [
     {
       id: 'pytest',
