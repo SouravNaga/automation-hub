@@ -9,20 +9,13 @@
   body {
     font-family: 'Segoe UI', system-ui, 'Noto Sans Bengali', sans-serif;
     background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
-    color: #e2e8f0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    color: #e2e8f0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .login-card {
     background: linear-gradient(145deg, #1e293b, #0f172a);
-    border: 1px solid #334155;
-    border-radius: 20px;
-    padding: 42px 36px;
-    width: 100%;
-    max-width: 420px;
+    border: 1px solid #334155; border-radius: 20px;
+    padding: 42px 36px; width: 100%; max-width: 420px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.6);
   }
   .logo { font-size: 48px; text-align: center; margin-bottom: 10px; }
@@ -63,36 +56,60 @@
       <label>Password</label>
       <input type="password" id="loginPass" placeholder="Enter password" required>
     </div>
-    <button type="submit" class="btn">Login →</button>
+    <button type="submit" class="btn" id="loginBtn">Login →</button>
     <p id="loginMsg" class="msg"></p>
   </form>
 </div>
 
-<script>
-  const ADMIN = { username: 'sourav', password: 'sourav', role: 'admin' };
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  function getUsers() {
-    const stored = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
-    return { [ADMIN.username]: ADMIN, ...stored };
-  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyBuGnYELTXKGxnjiJeFJrEQukx9ZqqZlBA",
+    authDomain: "automation-hub-db.firebaseapp.com",
+    projectId: "automation-hub-db",
+    storageBucket: "automation-hub-db.firebasestorage.app",
+    messagingSenderId: "1061706114035",
+    appId: "1:1061706114035:web:01acbe0d34295fc20b2886",
+    measurementId: "G-M9CNSL1B1T"
+  };
 
-  document.getElementById('loginForm').addEventListener('submit', function(e) {
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  document.getElementById('loginForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const u = document.getElementById('loginUser').value.trim();
     const p = document.getElementById('loginPass').value;
     const msg = document.getElementById('loginMsg');
-    const users = getUsers();
+    const btn = document.getElementById('loginBtn');
 
-    if (!users[u] || users[u].password !== p) {
-      msg.textContent = '❌ Invalid username or password';
-      return;
+    msg.textContent = '';
+    btn.textContent = 'Logging in...';
+    btn.disabled = true;
+
+    try {
+      const userRef = doc(db, "users", u);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists() && userSnap.data().password === p) {
+        localStorage.setItem('currentUser', JSON.stringify({
+          username: u,
+          role: userSnap.data().role || 'user'
+        }));
+        window.location.href = 'app.html';
+      } else {
+        msg.textContent = '❌ Invalid username or password';
+        btn.textContent = 'Login →';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      msg.textContent = '⚠️ Database connection error';
+      btn.textContent = 'Login →';
+      btn.disabled = false;
     }
-
-    localStorage.setItem('currentUser', JSON.stringify({
-      username: u,
-      role: users[u].role || 'user'
-    }));
-    window.location.href = 'app.html';
   });
 </script>
 </body>

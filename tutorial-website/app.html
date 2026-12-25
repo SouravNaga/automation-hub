@@ -23,7 +23,6 @@
     transition: background .25s, color .25s;
   }
 
-  /* ---------- TOPBAR ---------- */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 60px;
     background: var(--bg2); border-bottom: 1px solid var(--border);
@@ -47,7 +46,6 @@
   }
   .user-tag { font-size: 13px; color: var(--text-muted); }
 
-  /* ---------- SIDEBAR ---------- */
   .sidebar {
     position: fixed; top: 60px; left: 0; width: 270px; height: calc(100vh - 60px);
     background: var(--bg2); border-right: 1px solid var(--border);
@@ -66,7 +64,6 @@
     color: var(--text); background: var(--bg); border-left-color: var(--accent);
   }
 
-  /* ---------- MAIN ---------- */
   main { margin-left: 270px; padding: 80px 35px 80px; max-width: 1200px; }
 
   .dash-header { margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -93,9 +90,7 @@
     content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
     background: linear-gradient(90deg, var(--accent), var(--purple));
   }
-  .card-top-actions {
-    display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px;
-  }
+  .card-top-actions { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
   .tiny-btn {
     background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
     padding: 3px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
@@ -112,7 +107,6 @@
     color: #fff; font-weight: 700; font-size: 13.5px;
   }
 
-  /* ---------- DETAIL VIEW ---------- */
   .detail-view { display: none; animation: fadeIn .25s ease; }
   .detail-view.active { display: block; }
   .dashboard-view { display: none; }
@@ -120,10 +114,7 @@
 
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  .detail-topbar {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
-  }
+  .detail-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
   .back-btn {
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--card); border: 1px solid var(--border); color: var(--text);
@@ -181,10 +172,7 @@
   }
   .copy-btn:hover { background: #3b82f6; }
   .copy-btn.copied { background: #16a34a; }
-  .box {
-    padding: 13px 16px; border-radius: 10px; margin: 14px 0;
-    font-size: 14.5px; border-left: 5px solid;
-  }
+  .box { padding: 13px 16px; border-radius: 10px; margin: 14px 0; font-size: 14.5px; border-left: 5px solid; }
   .box b { display: block; margin-bottom: 4px; }
   .info   { background: rgba(59,130,246,0.1); border-color: #3b82f6; color: #93c5fd; }
   .tip    { background: rgba(34,197,94,0.1); border-color: #22c55e; color: #86efac; }
@@ -202,7 +190,6 @@
   .checklist li { padding: 7px 0 7px 30px; position: relative; border-bottom: 1px dashed var(--border); }
   .checklist li::before { content: "☐"; position: absolute; left: 0; font-size: 19px; color: var(--accent); }
 
-  /* ---------- MODALS ---------- */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.7);
     display: none; align-items: center; justify-content: center; z-index: 800; padding: 20px;
@@ -236,7 +223,6 @@
     padding: 8px 11px; background: var(--bg); border-radius: 8px; margin-bottom: 7px; font-size: 13.5px;
   }
 
-  /* ---------- MOBILE ---------- */
   .menu-toggle {
     display: none; background: var(--card); color: var(--text);
     border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px;
@@ -279,7 +265,6 @@
 </nav>
 
 <main>
-
   <!-- DASHBOARD VIEW -->
   <div id="dashboardView" class="dashboard-view active">
     <div class="dash-header">
@@ -289,8 +274,9 @@
       </div>
       <button class="icon-btn" id="uploadBtnMain" onclick="openUploadModal()" style="display:none;">📤 Upload HTML Section</button>
     </div>
-
-    <div class="main-cards" id="cardsContainer"></div>
+    <div class="main-cards" id="cardsContainer">
+      <p style="color:var(--text-muted);">Loading sections from cloud...</p>
+    </div>
   </div>
 
   <!-- DETAIL VIEW -->
@@ -358,7 +344,23 @@
   </div>
 </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBuGnYELTXKGxnjiJeFJrEQukx9ZqqZlBA",
+    authDomain: "automation-hub-db.firebaseapp.com",
+    projectId: "automation-hub-db",
+    storageBucket: "automation-hub-db.firebasestorage.app",
+    messagingSenderId: "1061706114035",
+    appId: "1:1061706114035:web:01acbe0d34295fc20b2886",
+    measurementId: "G-M9CNSL1B1T"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
   // ================= AUTH =================
   const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (!currentUser) window.location.href = 'index.html';
@@ -374,194 +376,117 @@
     document.getElementById('detailAdminActions').style.display = 'block';
   }
 
-  function logout() {
+  window.logout = function() {
     localStorage.removeItem('currentUser');
     window.location.href = 'index.html';
-  }
+  };
 
   // ================= THEME =================
   const savedTheme = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
   document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
-  function toggleTheme() {
+  window.toggleTheme = function() {
     const cur = document.documentElement.getAttribute('data-theme');
     const nxt = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', nxt);
     localStorage.setItem('theme', nxt);
     document.getElementById('themeBtn').textContent = nxt === 'dark' ? '☀️' : '🌙';
-  }
+  };
 
-  // ================= DEFAULT SECTIONS (Pytest & XPath) =================
+  // ================= DEFAULT SECTIONS =================
   const DEFAULT_SECTIONS = [
     {
       id: 'pytest',
       name: 'Pytest Complete Guide',
       icon: '🧪',
-      description: 'Day 1 — Pytest A to Z: Setup, Test Discovery, Fixtures, Parametrize, Markers, Playwright Integration, Hooks, Cheat Sheet সহ ১৯টি সেকশন।',
+      description: 'Day 1 — Pytest A to Z: Setup, Fixtures, Parametrize, Markers, Playwright Integration.',
       content: `
-<div class="hero">
-  <h1>🎭 Pytest Complete Guide — Day 1</h1>
-  <p>Playwright with Python শেখার জন্য Pytest-এর A–Z কনসেপ্ট, বাংলা + English-এ explanation, copy-ready code এবং PyCharm step-by-step instructions সহ।</p>
-  <div class="badges"><span>🐍 Python</span><span>🧪 Pytest</span><span>🎭 Playwright</span><span>💻 PyCharm</span></div>
-</div>
-<section>
-  <h2><span class="num">1</span> Pytest ki? (What is Pytest?)</h2>
-  <p><b>Pytest</b> হলো Python-এর সবচেয়ে জনপ্রিয় testing framework।</p>
-  <div class="box info"><b>💡 সহজ কথায়</b>Pytest হলো তোমার "test runner + helper"। তুমি শুধু <code class="inline">test_</code> দিয়ে function লিখবে, বাকি কাজ Pytest নিজেই করবে।</div>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>def test_login():
-    result = login("admin", "1234")
-    assert result == True</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">2</span> Environment Setup (PyCharm)</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>pip install pytest playwright pytest-playwright
-playwright install
-pytest --version</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">3</span> Fixtures (Setup & Teardown)</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>@pytest.fixture(scope="session")
-def browser():
-    with sync_playwright() as p:
-        b = p.chromium.launch(headless=False)
-        yield b
-        b.close()</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">4</span> Parametrize</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>@pytest.mark.parametrize("a,b,expected", [(1,2,3),(5,5,10)])
-def test_add(a, b, expected):
-    assert a + b == expected</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">5</span> Markers — Skip, XFail, Custom</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>@pytest.mark.skip(reason="Not ready")
-def test_a(): pass
-
-@pytest.mark.xfail(reason="Known bug")
-def test_b(): assert 1 == 2
-
-@pytest.mark.smoke
-def test_c(): assert True</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">6</span> Playwright Common Actions</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>page.goto("https://example.com")
-page.fill("input[name='username']", "admin")
-page.click("button#submit")
-assert page.locator("div.success").is_visible()</code></pre></div>
-</section>`
+        <div class="hero">
+          <h1>🎭 Pytest Complete Guide — Day 1</h1>
+          <p>Playwright with Python শেখার জন্য Pytest-এর A–Z কনসেপ্ট।</p>
+        </div>
+        <section>
+          <h2><span class="num">1</span> Pytest ki?</h2>
+          <p><b>Pytest</b> হলো Python-এর সবচেয়ে জনপ্রিয় testing framework।</p>
+          <div class="box info"><b>💡 সহজ কথায়</b>শুধু <code class="inline">test_</code> দিয়ে function লিখলেই হবে।</div>
+          <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>def test_login():
+    assert login("admin", "1234") == True</code></pre></div>
+        </section>
+      `
     },
     {
       id: 'xpath',
       name: 'XPath Guide',
       icon: '🔍',
-      description: 'Beginner to Advanced — Basic Syntax, Relationships (Ancestor, Parent, Sibling, Child, Descendant), Dynamic Methods (text(), contains(), starts-with(), position()), Playwright XPath.',
+      description: 'Basic Syntax, Relationships (Ancestor, Parent, Sibling, Child, Descendant), Dynamic Methods.',
       content: `
-<div class="hero">
-  <h1>🔍 XPath Complete Guide</h1>
-  <p>Beginner to Advanced — Relationships, Axes, Functions, Dynamic Locators.</p>
-  <div class="badges"><span>🌳 Axes</span><span>⚡ Dynamic</span><span>🎭 Playwright</span></div>
-</div>
-<section>
-  <h2><span class="num">1</span> XPath ki & Basic Syntax</h2>
-  <p><b>XPath</b> হলো HTML/XML ডকুমেন্টের element খুঁজে বের করার ভাষা।</p>
-  <table>
-    <tr><th>Syntax</th><th>Meaning</th><th>Example</th></tr>
-    <tr><td><code>//</code></td><td>যেকোনো জায়গা থেকে</td><td><code>//div</code></td></tr>
-    <tr><td><code>@</code></td><td>Attribute</td><td><code>//input[@id='x']</code></td></tr>
-    <tr><td><code>text()</code></td><td>Element text</td><td><code>//button[text()='Login']</code></td></tr>
-  </table>
-</section>
-<section>
-  <h2><span class="num">2</span> XPath Relationships (Axes)</h2>
-  <h3>🔴 Ancestor</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/ancestor::div
-//div[@id='me']/ancestor-or-self::div</code></pre></div>
-  <h3>🔵 Parent</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/parent::div
-//div[@id='me']/..</code></pre></div>
-  <h3>⚪ Sibling</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/following-sibling::div
-//div[@id='me']/preceding-sibling::div</code></pre></div>
-  <h3>🟢 Child</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/child::div
-//div[@id='me']/div</code></pre></div>
-  <h3>🟣 Descendant</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/descendant::div
-//div[@id='me']/descendant-or-self::div</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">3</span> Dynamic XPath Methods</h2>
-  <h3>📌 text()</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//button[text()='Login']
-//a[text()='Sign Up']</code></pre></div>
-  <h3>📌 contains()</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//button[contains(text(),'Login')]
-//a[contains(@href,'dashboard')]
-//div[contains(@class,'btn-primary')]</code></pre></div>
-  <h3>📌 starts-with()</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[starts-with(@id,'user_')]
-//input[starts-with(@placeholder,'Enter')]</code></pre></div>
-  <h3>📌 last() & position()</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//ul/li[last()]
-//ul/li[position()=2]
-//ul/li[position()&lt;=3]</code></pre></div>
-  <h3>📌 and / or</h3>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//input[@type='text' and @name='username']
-//button[@type='submit' or @type='button']</code></pre></div>
-</section>
-<section>
-  <h2><span class="num">4</span> XPath with Playwright</h2>
-  <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>page.locator("//button[text()='Login']").click()
-page.locator("//input[@name='username']").fill("sourav")
-page.locator("//label[text()='Username']/following-sibling::input").fill("sourav")
-page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></div>
-</section>`
+        <div class="hero">
+          <h1>🔍 XPath Complete Guide</h1>
+          <p>Beginner to Advanced — Relationships, Axes, Functions।</p>
+        </div>
+        <section>
+          <h2><span class="num">1</span> XPath Basic & Axes</h2>
+          <div class="code-wrap"><button class="copy-btn">📋 Copy</button><pre><code>//div[@id='me']/ancestor::div
+//div[@id='me']/following-sibling::div
+//button[contains(text(),'Login')]</code></pre></div>
+        </section>
+      `
     }
   ];
 
-  // ================= STORAGE HELPERS =================
-  function getSections() {
-    const stored = localStorage.getItem('customSections');
-    return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
-  }
-
-  function saveSections(sections) {
-    localStorage.setItem('customSections', JSON.stringify(sections));
-  }
-
-  // ================= RENDER CARDS =================
+  // ================= FETCH & RENDER SECTIONS =================
+  let sectionsCache = [];
   let currentSectionId = null;
 
+  async function loadSections() {
+    const container = document.getElementById('cardsContainer');
+    try {
+      const querySnapshot = await getDocs(collection(db, "sections"));
+      sectionsCache = [];
+      querySnapshot.forEach((docSnap) => {
+        sectionsCache.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      // If DB empty, seed default sections
+      if (sectionsCache.length === 0) {
+        for (const sec of DEFAULT_SECTIONS) {
+          await setDoc(doc(db, "sections", sec.id), {
+            name: sec.name, icon: sec.icon, description: sec.description, content: sec.content
+          });
+        }
+        return loadSections();
+      }
+      renderCards();
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = '<p style="color:#f87171;">⚠️ Error loading sections. Check Firestore rules & internet.</p>';
+    }
+  }
+
   function renderCards() {
-    const sections = getSections();
     const container = document.getElementById('cardsContainer');
     const navContainer = document.getElementById('dynamicNavLinks');
-
     container.innerHTML = '';
     navContainer.innerHTML = '';
 
-    sections.forEach(sec => {
-      // Card
+    sectionsCache.forEach(sec => {
       const card = document.createElement('div');
       card.className = 'big-card';
-      card.setAttribute('data-id', sec.id);
       card.innerHTML = `
+        ${IS_ADMIN ? `
         <div class="card-top-actions">
           <button class="tiny-btn" onclick="event.stopPropagation(); renameSection('${sec.id}')">✏️ Rename</button>
           <button class="tiny-btn del" onclick="event.stopPropagation(); deleteSection('${sec.id}')">🗑️ Delete</button>
-        </div>
+        </div>` : ''}
         <div class="card-icon">${sec.icon || '📄'}</div>
         <h2>${sec.name}</h2>
-        <p>${sec.description || 'Custom uploaded section'}</p>
+        <p>${sec.description || 'Custom section'}</p>
         <div class="enter-btn">Open Section →</div>
       `;
       card.addEventListener('click', () => openSection(sec.id));
       container.appendChild(card);
 
-      // Sidebar link
       const link = document.createElement('a');
       link.textContent = `${sec.icon || '📄'} ${sec.name}`;
       link.setAttribute('data-nav-id', sec.id);
@@ -572,8 +497,7 @@ page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></
     attachCopyButtons();
   }
 
-  // ================= NAVIGATION =================
-  function goHome() {
+  window.goHome = function() {
     document.getElementById('dashboardView').classList.add('active');
     document.getElementById('detailView').classList.remove('active');
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
@@ -581,24 +505,22 @@ page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></
     currentSectionId = null;
     window.scrollTo({top: 0, behavior: 'smooth'});
     if (window.innerWidth <= 900) document.querySelector('.sidebar').classList.remove('open');
-  }
+  };
 
-  function openSection(id) {
-    const sections = getSections();
-    const sec = sections.find(s => s.id === id);
+  window.openSection = function(id) {
+    const sec = sectionsCache.find(s => s.id === id);
     if (!sec) return;
-
     currentSectionId = id;
+
     document.getElementById('dashboardView').classList.remove('active');
     document.getElementById('detailView').classList.add('active');
 
-    const detail = document.getElementById('detailContent');
-    detail.innerHTML = `
+    document.getElementById('detailContent').innerHTML = `
       <div class="hero">
         <h1>${sec.icon || '📄'} ${sec.name}</h1>
         <p>${sec.description || ''}</p>
       </div>
-      ${sec.content}
+      ${sec.content || ''}
     `;
 
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
@@ -608,39 +530,42 @@ page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></
     attachCopyButtons();
     window.scrollTo({top: 0, behavior: 'smooth'});
     if (window.innerWidth <= 900) document.querySelector('.sidebar').classList.remove('open');
-  }
+  };
 
-  // ================= RENAME & DELETE SECTION =================
-  function renameSection(id) {
-    const sections = getSections();
-    const sec = sections.find(s => s.id === id);
+  // ================= RENAME & DELETE =================
+  window.renameSection = async function(id) {
+    if (!IS_ADMIN) return;
+    const sec = sectionsCache.find(s => s.id === id);
     if (!sec) return;
     const newName = prompt('Enter new section name:', sec.name);
     if (!newName || !newName.trim()) return;
-    sec.name = newName.trim();
-    saveSections(sections);
-    renderCards();
-    if (currentSectionId === id) openSection(id);
-  }
+    try {
+      await updateDoc(doc(db, "sections", id), { name: newName.trim() });
+      await loadSections();
+      if (currentSectionId === id) openSection(id);
+    } catch (err) { alert('Rename failed: ' + err.message); }
+  };
 
-  function deleteSection(id) {
+  window.deleteSection = async function(id) {
+    if (!IS_ADMIN) return;
     if (!confirm('Are you sure you want to delete this section?')) return;
-    let sections = getSections();
-    sections = sections.filter(s => s.id !== id);
-    saveSections(sections);
-    if (currentSectionId === id) goHome();
-    renderCards();
-  }
+    try {
+      await deleteDoc(doc(db, "sections", id));
+      if (currentSectionId === id) goHome();
+      await loadSections();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  };
 
-  // ================= UPLOAD HTML SECTION =================
-  function openUploadModal() {
+  // ================= UPLOAD HTML =================
+  window.openUploadModal = function() {
+    if (!IS_ADMIN) return;
     document.getElementById('uploadModal').classList.add('open');
     document.getElementById('uploadSectionName').value = '';
     document.getElementById('htmlFileInput').value = '';
     document.getElementById('uploadMsg').textContent = '';
-  }
+  };
 
-  function handleHtmlUpload() {
+  window.handleHtmlUpload = function() {
     const name = document.getElementById('uploadSectionName').value.trim();
     const fileInput = document.getElementById('htmlFileInput');
     const msg = document.getElementById('uploadMsg');
@@ -650,125 +575,114 @@ page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></
 
     const file = fileInput.files[0];
     const reader = new FileReader();
-    reader.onload = function(e) {
-      const htmlContent = e.target.result;
-
-      // Extract body content if full HTML
-      let bodyContent = htmlContent;
-      const bodyMatch = htmlContent.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    reader.onload = async function(e) {
+      let bodyContent = e.target.result;
+      const bodyMatch = bodyContent.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
       if (bodyMatch) bodyContent = bodyMatch[1];
-
-      // Extract title for description
-      const titleMatch = htmlContent.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const titleMatch = e.target.result.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       const desc = titleMatch ? titleMatch[1].trim() : 'Uploaded custom HTML section';
 
-      const sections = getSections();
-      const newId = 'custom-' + Date.now();
-      sections.push({
-        id: newId,
-        name: name,
-        icon: '📄',
-        description: desc,
-        content: bodyContent
-      });
-      saveSections(sections);
-      closeModal('uploadModal');
-      renderCards();
-      alert('✅ Section uploaded successfully!');
+      try {
+        const newId = 'custom-' + Date.now();
+        await setDoc(doc(db, "sections", newId), {
+          name: name, icon: '📄', description: desc, content: bodyContent
+        });
+        closeModal('uploadModal');
+        await loadSections();
+        alert('✅ Section uploaded to cloud!');
+      } catch (err) { msg.textContent = '❌ Upload failed: ' + err.message; }
     };
     reader.readAsText(file);
-  }
+  };
 
-  // ================= EDIT CONTENT (ADMIN ONLY) =================
-  function openEditContentModal() {
+  // ================= EDIT CONTENT =================
+  window.openEditContentModal = function() {
     if (!IS_ADMIN || !currentSectionId) return;
-    const sections = getSections();
-    const sec = sections.find(s => s.id === currentSectionId);
+    const sec = sectionsCache.find(s => s.id === currentSectionId);
     if (!sec) return;
-
     document.getElementById('editTextarea').value = sec.content;
     document.getElementById('editModal').classList.add('open');
-  }
+  };
 
-  function saveEditedContent() {
+  window.saveEditedContent = async function() {
     if (!IS_ADMIN || !currentSectionId) return;
     const newContent = document.getElementById('editTextarea').value;
-    const sections = getSections();
-    const sec = sections.find(s => s.id === currentSectionId);
-    if (!sec) return;
-    sec.content = newContent;
-    saveSections(sections);
-    closeModal('editModal');
-    openSection(currentSectionId);
-    alert('✅ Content updated successfully!');
-  }
+    try {
+      await updateDoc(doc(db, "sections", currentSectionId), { content: newContent });
+      closeModal('editModal');
+      await loadSections();
+      openSection(currentSectionId);
+      alert('✅ Content updated in cloud!');
+    } catch (err) { alert('Update failed: ' + err.message); }
+  };
 
-  // ================= USER MANAGEMENT (ADMIN ONLY) =================
-  function openUserModal() {
+  // ================= USER MANAGEMENT =================
+  window.openUserModal = function() {
     if (!IS_ADMIN) return;
     document.getElementById('userModal').classList.add('open');
     renderUserList();
-  }
+  };
 
-  function closeModal(id) {
+  window.closeModal = function(id) {
     document.getElementById(id).classList.remove('open');
     if (id === 'userModal') document.getElementById('userModalMsg').textContent = '';
-  }
+  };
 
-  function getUsers() {
-    const stored = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
-    return { sourav: { username: 'sourav', password: 'sourav', role: 'admin' }, ...stored };
-  }
-
-  function saveUsers(users) {
-    const toSave = { ...users };
-    delete toSave.sourav;
-    localStorage.setItem('registeredUsers', JSON.stringify(toSave));
-  }
-
-  function addUser() {
+  window.addUser = async function() {
     const u = document.getElementById('newUsername').value.trim();
     const p = document.getElementById('newPassword').value;
     const msg = document.getElementById('userModalMsg');
 
     if (u.length < 3) { msg.textContent = '❌ Username min 3 chars'; return; }
     if (p.length < 4) { msg.textContent = '❌ Password min 4 chars'; return; }
-    if (getUsers()[u]) { msg.textContent = '❌ Username already exists'; return; }
 
-    const users = getUsers();
-    users[u] = { username: u, password: p, role: 'user' };
-    saveUsers(users);
-    msg.style.color = '#4ade80';
-    msg.textContent = `✅ User "${u}" added!`;
-    document.getElementById('newUsername').value = '';
-    document.getElementById('newPassword').value = '';
-    renderUserList();
-  }
+    try {
+      const userRef = doc(db, "users", u);
+      const existing = await getDocs(collection(db, "users"));
+      let exists = false;
+      existing.forEach(d => { if (d.id === u) exists = true; });
+      if (exists) { msg.textContent = '❌ Username already exists'; return; }
 
-  function renderUserList() {
+      await setDoc(userRef, { username: u, password: p, role: 'user' });
+      msg.style.color = '#4ade80';
+      msg.textContent = `✅ User "${u}" added to cloud!`;
+      document.getElementById('newUsername').value = '';
+      document.getElementById('newPassword').value = '';
+      renderUserList();
+    } catch (err) { msg.textContent = '❌ Error: ' + err.message; }
+  };
+
+  async function renderUserList() {
     const area = document.getElementById('userListArea');
-    const users = getUsers();
-    const entries = Object.entries(users).filter(([k]) => k !== 'sourav');
-    if (entries.length === 0) {
-      area.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No additional users yet.</p>';
-      return;
+    area.innerHTML = '<p style="color:#94a3b8;font-size:13px;">Loading users...</p>';
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      let html = '<h4 style="font-size:13.5px;margin-bottom:8px;color:#38bdf8;">Existing Users:</h4>';
+      let count = 0;
+      snap.forEach(d => {
+        if (d.id === 'sourav') return;
+        count++;
+        html += `
+          <div class="user-item">
+            <span>${d.id} <small style="color:#94a3b8;">(${d.data().role || 'user'})</small></span>
+            <button onclick="deleteUser('${d.id}')" style="background:#dc2626;color:#fff;border:none;padding:3px 9px;border-radius:5px;cursor:pointer;font-size:11.5px;">Delete</button>
+          </div>`;
+      });
+      if (count === 0) html += '<p style="color:#94a3b8;font-size:13px;">No additional users yet.</p>';
+      area.innerHTML = html;
+    } catch (err) {
+      area.innerHTML = '<p style="color:#f87171;font-size:13px;">Error loading users</p>';
     }
-    area.innerHTML = '<h4 style="font-size:13.5px;margin-bottom:8px;color:#38bdf8;">Existing Users:</h4>' +
-      entries.map(([k, v]) => `
-        <div class="user-item">
-          <span>${k} <small style="color:#94a3b8;">(${v.role})</small></span>
-          <button onclick="deleteUser('${k}')" style="background:#dc2626;color:#fff;border:none;padding:3px 9px;border-radius:5px;cursor:pointer;font-size:11.5px;">Delete</button>
-        </div>
-      `).join('');
   }
 
-  function deleteUser(u) {
+  window.deleteUser = async function(u) {
+    if (!IS_ADMIN || u === 'sourav') return;
     if (!confirm(`Delete user "${u}"?`)) return;
-    const users = getUsers();
-    delete users[u];
-    saveUsers(users);
-    renderUserList();
-  }
+    try {
+      await deleteDoc(doc(db, "users", u));
+      renderUserList();
+    } catch (err) { alert('Delete failed: ' + err.message); }
+  };
 
   // ================= COPY BUTTONS =================
   function attachCopyButtons() {
@@ -787,7 +701,7 @@ page.locator("//div[@id='me']/ancestor::div[@class='container']")</code></pre></
   }
 
   // ================= INIT =================
-  renderCards();
+  loadSections();
 </script>
 </body>
 </html>
