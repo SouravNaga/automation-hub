@@ -305,7 +305,65 @@ td code {
   font-family: monospace;
   font-size: 13.5px;
 }
+  /* ========== COMMENT PANEL ========== */
+  .detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 1050px) {
+    .detail-layout { grid-template-columns: 1fr; }
+  }
 
+  .comments-panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    position: sticky; top: 80px; max-height: calc(100vh - 100px);
+    display: flex; flex-direction: column;
+  }
+  .comments-panel h3 {
+    font-size: 16px; color: var(--accent); margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .comments-list {
+    flex: 1; overflow-y: auto; margin-bottom: 14px;
+    padding-right: 4px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .comment-item {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; position: relative;
+  }
+  .comment-header {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  }
+  .comment-avatar {
+    width: 26px; height: 26px; border-radius: 50%; object-fit: cover;
+    border: 1px solid var(--accent); background: #2563eb;
+  }
+  .comment-author { font-size: 13px; font-weight: 700; color: var(--text); }
+  .comment-time { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+  .comment-text { font-size: 13.5px; color: var(--text); word-break: break-word; }
+  .comment-del {
+    background: transparent; border: none; color: #ef4444;
+    font-size: 12px; cursor: pointer; padding: 2px 5px; border-radius: 4px;
+  }
+  .comment-del:hover { background: rgba(239,68,68,0.15); }
+  .comment-form { display: flex; flex-direction: column; gap: 8px; }
+  .comment-form textarea {
+    width: 100%; min-height: 70px; padding: 9px 11px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13.5px;
+    resize: vertical; font-family: inherit;
+  }
+  .comment-form textarea:focus { outline: none; border-color: var(--accent); }
+  .comment-form button {
+    padding: 9px; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  }
+  .comment-form button:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); transition: transform 0.25s; }
   .sidebar.open { transform: translateX(0); }
