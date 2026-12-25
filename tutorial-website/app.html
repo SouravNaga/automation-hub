@@ -143,7 +143,7 @@
 
   .detail-layout { display: flex; gap: 20px; align-items: flex-start; width: 100%; }
   .content-render {
-    flex: 1; min-width: 0;
+    flex: 1; min-width: 0; width: 100%;
     background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 24px;
   }
@@ -210,6 +210,16 @@
   .checklist { list-style: none; margin-left: 0; }
   .checklist li { padding: 6px 0 6px 28px; position: relative; border-bottom: 1px dashed var(--border); }
   .checklist li::before { content: "☐"; position: absolute; left: 0; font-size: 18px; color: var(--accent); }
+
+  /* ---------- IFRAME FOR UPLOADED HTML ---------- */
+  .uploaded-iframe-wrap {
+    width: 100%; height: calc(100vh - 200px); min-height: 500px;
+    border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  .uploaded-iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
 
   /* ---------- COMMENTS PANEL ---------- */
   .comments-panel {
@@ -283,6 +293,43 @@
   }
   .comment-form button:disabled { opacity: 0.6; cursor: not-allowed; }
 
+  /* ---------- NOTEPAD ---------- */
+  .notepad-layout {
+    display: flex; gap: 18px; height: calc(100vh - 190px); min-height: 500px;
+  }
+  .notes-list-panel {
+    width: 270px; flex-shrink: 0; background: var(--card);
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .notes-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .note-item {
+    padding: 9px 11px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .note-item:hover, .note-item.active { border-color: var(--accent); background: var(--bg); }
+  .note-item h4 { font-size: 13.5px; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note-item small { font-size: 11px; color: var(--text-muted); }
+
+  .notepad-editor-panel {
+    flex: 1; background: #1e1e1e; border: 1px solid #333;
+    border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .editor-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: #252526; border-bottom: 1px solid #333;
+  }
+  .notepad-textarea {
+    flex: 1; width: 100%; background: #1e1e1e; color: #d4d4d4;
+    border: none; outline: none; padding: 16px 20px;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 1.6;
+    resize: none;
+  }
+  .editor-statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; background: #252526; border-top: 1px solid #333;
+  }
+
   /* ---------- MODALS ---------- */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.7);
@@ -337,6 +384,9 @@
     .content-render { padding: 16px; }
     .brand { font-size: 15px; }
     .top-actions .hide-sm { display: none; }
+    .notepad-layout { flex-direction: column; height: auto; }
+    .notes-list-panel { width: 100%; max-height: 200px; }
+    .notepad-editor-panel { min-height: 350px; }
   }
 </style>
 </head>
@@ -355,6 +405,7 @@
     </a>
     <button class="icon-btn hide-sm" id="uploadBtn" onclick="openUploadModal()" style="display:none;">📤 Upload HTML</button>
     <button class="icon-btn hide-sm" id="adminBtn" onclick="openUserModal()" style="display:none;">👥 Users</button>
+    <button class="icon-btn" onclick="openNotepad()">📝 Notepad</button>
     <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
     <button class="btn-danger" onclick="logout()">Logout</button>
   </div>
@@ -364,6 +415,7 @@
 <nav class="sidebar" id="sidebar">
   <h3>📚 Main Menu</h3>
   <a onclick="goHome()" class="active" id="navHome">🏠 Dashboard</a>
+  <a onclick="openNotepad()">📝 Notepad</a>
   <div id="dynamicNavLinks"></div>
 </nav>
 
@@ -417,6 +469,39 @@
           <button type="submit" id="commentSubmitBtn">Post Comment</button>
         </form>
       </aside>
+    </div>
+  </div>
+
+  <!-- NOTEPAD VIEW -->
+  <div id="notepadView" class="detail-view">
+    <div class="detail-topbar">
+      <button class="back-btn" onclick="goHome()">← Dashboard</button>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn btn-primary" onclick="newNote()" style="color:#fff;border:none;">➕ New Note</button>
+      </div>
+    </div>
+
+    <div class="notepad-layout">
+      <aside class="notes-list-panel">
+        <h3 style="font-size:15px;color:var(--accent);margin-bottom:10px;">📝 All Notes</h3>
+        <input type="text" id="noteSearchInput" placeholder="Search notes..." oninput="renderNotesList()" style="width:100%;padding:8px;margin-bottom:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;">
+        <div id="notesList" class="notes-list"></div>
+      </aside>
+
+      <section class="notepad-editor-panel">
+        <div class="editor-topbar">
+          <input type="text" id="noteTitleInput" placeholder="Note title..." style="flex:1;background:transparent;border:none;color:var(--text);font-size:18px;font-weight:700;outline:none;">
+          <span id="noteMeta" style="font-size:12px;color:var(--text-muted);white-space:nowrap;"></span>
+        </div>
+        <textarea id="noteContentInput" class="notepad-textarea" spellcheck="false" placeholder="Write your notes here..."></textarea>
+        <div class="editor-statusbar">
+          <span id="noteSaveStatus" style="color:#4ade80;font-size:12px;"></span>
+          <div style="display:flex;gap:8px;">
+            <button class="icon-btn" id="deleteNoteBtn" onclick="deleteCurrentNote()" style="color:#ef4444;display:none;">🗑️ Delete</button>
+            <button class="icon-btn btn-primary" onclick="saveNote()" style="color:#fff;border:none;">💾 Save Note</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </main>
@@ -492,7 +577,6 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // ================= AUTH =================
   const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (!currentUser) {
     window.location.href = 'index.html';
@@ -514,17 +598,14 @@
       document.getElementById('detailAdminActions').style.display = 'block';
     }
 
-    // Theme init
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
-    // Load data
     loadTopProfile();
     loadSections();
   }
 
-  // ================= GLOBAL FUNCTIONS =================
   window.logout = function() {
     localStorage.removeItem('currentUser');
     window.location.href = 'index.html';
@@ -553,7 +634,6 @@
     document.getElementById('themeBtn').textContent = nxt === 'dark' ? '☀️' : '🌙';
   };
 
-  // ================= HELPERS =================
   function makeInitialAvatar(letter) {
     const ch = (letter || 'U').charAt(0).toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
@@ -567,7 +647,6 @@
     return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // ================= LOAD TOP PROFILE =================
   async function loadTopProfile() {
     const nameEl = document.getElementById('userDisplay');
     const avatarEl = document.getElementById('topAvatar');
@@ -591,7 +670,6 @@
     }
   }
 
-  // ================= DEFAULT SECTIONS =================
   const DEFAULT_SECTIONS = [
     {
       id: 'pytest',
@@ -695,6 +773,7 @@
   window.goHome = function() {
     document.getElementById('dashboardView').classList.add('active');
     document.getElementById('detailView').classList.remove('active');
+    document.getElementById('notepadView').classList.remove('active');
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
     document.getElementById('navHome').classList.add('active');
     currentSectionId = null;
@@ -708,24 +787,150 @@
     currentSectionId = id;
 
     document.getElementById('dashboardView').classList.remove('active');
+    document.getElementById('notepadView').classList.remove('active');
     document.getElementById('detailView').classList.add('active');
 
-    document.getElementById('detailContent').innerHTML = `
-      <div class="hero">
-        <h1>${sec.icon || '📄'} ${sec.name}</h1>
-        <p>${sec.description || ''}</p>
-      </div>
-      ${sec.content || ''}
-    `;
+    const detailEl = document.getElementById('detailContent');
+
+    if (sec.isFullHtml || (sec.content && /<html[\s>]/i.test(sec.content))) {
+      detailEl.innerHTML = `
+        <div class="hero">
+          <h1>${sec.icon || '📄'} ${sec.name}</h1>
+          <p>${sec.description || ''}</p>
+        </div>
+        <div class="uploaded-iframe-wrap">
+          <iframe class="uploaded-iframe" id="uploadedContentFrame"></iframe>
+        </div>
+      `;
+      const frame = document.getElementById('uploadedContentFrame');
+      frame.srcdoc = sec.content;
+    } else {
+      detailEl.innerHTML = `
+        <div class="hero">
+          <h1>${sec.icon || '📄'} ${sec.name}</h1>
+          <p>${sec.description || ''}</p>
+        </div>
+        ${sec.content || ''}
+      `;
+      attachCopyButtons();
+    }
 
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
     const navLink = document.querySelector(`.sidebar a[data-nav-id="${id}"]`);
     if (navLink) navLink.classList.add('active');
 
-    attachCopyButtons();
     loadComments(id);
     window.scrollTo({top: 0, behavior: 'smooth'});
     if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+  };
+
+  // ================= NOTEPAD SYSTEM =================
+  let notesCache = [];
+  let currentNoteId = null;
+
+  window.openNotepad = function() {
+    document.getElementById('dashboardView').classList.remove('active');
+    document.getElementById('detailView').classList.remove('active');
+    document.getElementById('notepadView').classList.add('active');
+    loadNotes();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+  };
+
+  async function loadNotes() {
+    const listEl = document.getElementById('notesList');
+    listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Loading notes...</p>';
+    try {
+      const snap = await getDocs(collection(db, "notes"));
+      notesCache = [];
+      snap.forEach(d => notesCache.push({ id: d.id, ...d.data() }));
+      notesCache.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      renderNotesList();
+    } catch (err) {
+      listEl.innerHTML = '<p style="color:#f87171;font-size:13px;">Failed to load notes.</p>';
+    }
+  }
+
+  window.renderNotesList = function() {
+    const listEl = document.getElementById('notesList');
+    const queryStr = (document.getElementById('noteSearchInput').value || '').toLowerCase();
+    const filtered = notesCache.filter(n =>
+      (n.title || '').toLowerCase().includes(queryStr) ||
+      (n.content || '').toLowerCase().includes(queryStr)
+    );
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No notes found.</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(n => `
+      <div class="note-item ${n.id === currentNoteId ? 'active' : ''}" onclick="openNote('${n.id}')">
+        <h4>${escapeHtml(n.title || 'Untitled')}</h4>
+        <small>${escapeHtml(n.authorName || n.author || 'Unknown')} · ${n.updatedAt ? new Date(n.updatedAt).toLocaleDateString() : ''}</small>
+      </div>
+    `).join('');
+  };
+
+  window.openNote = function(id) {
+    const note = notesCache.find(n => n.id === id);
+    if (!note) return;
+    currentNoteId = id;
+    document.getElementById('noteTitleInput').value = note.title || '';
+    document.getElementById('noteContentInput').value = note.content || '';
+    document.getElementById('noteMeta').textContent = `By ${note.authorName || note.author || 'Unknown'}`;
+    document.getElementById('deleteNoteBtn').style.display = 'inline-block';
+    document.getElementById('noteSaveStatus').textContent = '';
+    renderNotesList();
+  };
+
+  window.newNote = function() {
+    currentNoteId = null;
+    document.getElementById('noteTitleInput').value = '';
+    document.getElementById('noteContentInput').value = '';
+    document.getElementById('noteMeta').textContent = 'New Note';
+    document.getElementById('deleteNoteBtn').style.display = 'none';
+    document.getElementById('noteSaveStatus').textContent = '';
+    renderNotesList();
+  };
+
+  window.saveNote = async function() {
+    const title = document.getElementById('noteTitleInput').value.trim() || 'Untitled';
+    const content = document.getElementById('noteContentInput').value;
+    const statusEl = document.getElementById('noteSaveStatus');
+    statusEl.textContent = 'Saving...';
+
+    try {
+      if (currentNoteId) {
+        await updateDoc(doc(db, "notes", currentNoteId), {
+          title, content, updatedAt: Date.now()
+        });
+      } else {
+        const newId = 'note-' + Date.now();
+        await setDoc(doc(db, "notes", newId), {
+          title, content,
+          author: currentUser.username,
+          authorName: currentUser.displayName || currentUser.username,
+          updatedAt: Date.now()
+        });
+        currentNoteId = newId;
+      }
+      statusEl.textContent = '✅ Saved!';
+      await loadNotes();
+    } catch (err) {
+      statusEl.textContent = '❌ Save failed';
+      alert('Save failed: ' + err.message);
+    }
+  };
+
+  window.deleteCurrentNote = async function() {
+    if (!currentNoteId) return;
+    if (!confirm('Delete this note?')) return;
+    try {
+      await deleteDoc(doc(db, "notes", currentNoteId));
+      newNote();
+      await loadNotes();
+    } catch (err) { alert('Delete failed: ' + err.message); }
   };
 
   // ================= COMMENTS =================
@@ -899,15 +1104,18 @@
     const file = fileInput.files[0];
     const reader = new FileReader();
     reader.onload = async function(e) {
-      let bodyContent = e.target.result;
-      const bodyMatch = bodyContent.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      if (bodyMatch) bodyContent = bodyMatch[1];
-      const titleMatch = e.target.result.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const fullHtml = e.target.result;
+      const titleMatch = fullHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       const desc = titleMatch ? titleMatch[1].trim() : 'Uploaded custom HTML section';
+
       try {
         const newId = 'custom-' + Date.now();
         await setDoc(doc(db, "sections", newId), {
-          name: name, icon: '📄', description: desc, content: bodyContent
+          name: name,
+          icon: '📄',
+          description: desc,
+          content: fullHtml,
+          isFullHtml: true
         });
         closeModal('uploadModal');
         await loadSections();
