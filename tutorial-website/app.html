@@ -51,7 +51,7 @@
     white-space: nowrap;
   }
 
-  /* ---------- ONLINE PRESENCE + UNREAD BADGE ---------- */
+  /* ---------- ONLINE PRESENCE (Topbar) ---------- */
   .online-bar { display: flex; align-items: center; gap: 5px; margin-right: 4px; }
   .online-avatar-wrap { position: relative; display: inline-block; cursor: pointer; transition: transform .15s; }
   .online-avatar-wrap:hover { transform: scale(1.1); }
@@ -77,6 +77,21 @@
     font-size: 10px; color: var(--text-muted); font-weight: 600;
     background: var(--bg); padding: 2px 5px; border-radius: 12px;
     border: 1px solid var(--border);
+  }
+
+  /* ---------- MOBILE ONLINE STRIP ---------- */
+  .mobile-online-strip {
+    display: none; /* desktop-e lukano thakbe */
+    align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
+  }
+  .mobile-online-strip .strip-label {
+    font-size: 12.5px; font-weight: 700; color: #22c55e;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mobile-online-strip .strip-avatars {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
 
   /* ---------- SIDEBAR ---------- */
@@ -496,11 +511,8 @@
   @media (max-width: 900px) {
     .topbar { padding: 0 8px; gap: 4px; }
     .brand { display: none; }
-    /* মোবাইলে অনলাইন বার দেখাবে কিন্তু কমপ্যাক্ট */
-    .online-bar { display: flex; gap: 4px; margin-right: 2px; }
-    .online-avatar { width: 24px; height: 24px; border-width: 1.5px; }
-    .online-dot { width: 7px; height: 7px; border-width: 1.5px; }
-    .unread-badge { top: -4px; right: -4px; min-width: 14px; height: 14px; font-size: 8.5px; }
+    /* টপবারের অনলাইন বার মোবাইলে লুকিয়ে রাখি, নিচে আলাদা স্ট্রিপ থাকবে */
+    .online-bar { display: none; }
     .top-actions { gap: 4px; }
     .top-actions .icon-btn, .top-actions .btn-danger { padding: 5px 7px; font-size: 11px; }
     .top-actions .hide-sm { display: none !important; }
@@ -527,6 +539,9 @@
     .notes-list-panel { width: 100%; max-height: 170px; }
     .notepad-editor-panel { min-height: 360px; }
     .chat-widget { width: calc(100vw - 30px); left: 15px; bottom: 15px; }
+
+    /* মোবাইলে অনলাইন স্ট্রিপ দেখাবে */
+    .mobile-online-strip { display: flex; }
   }
 </style>
 </head>
@@ -570,6 +585,12 @@
         <p>Welcome <b id="welcomeName"></b>! Click any card to open the tutorial.</p>
       </div>
       <button class="icon-btn" id="uploadBtnMain" onclick="openUploadModal()" style="display:none;">📤 Upload HTML Section</button>
+    </div>
+
+    <!-- মোবাইল অনলাইন স্ট্রিপ -->
+    <div class="mobile-online-strip" id="mobileOnlineStrip">
+      <span class="strip-label">🟢 Online Now</span>
+      <div class="strip-avatars" id="mobileOnlineAvatars"></div>
     </div>
 
     <div class="dash-search-row">
@@ -917,15 +938,16 @@
 
   function renderOnlineBar() {
     const onlineBar = document.getElementById('onlineBar');
+    const mobileAvatars = document.getElementById('mobileOnlineAvatars');
     const others = onlineUsersList.filter(u => u.username !== currentUser.username);
 
     if (others.length === 0) {
       onlineBar.innerHTML = '';
+      if (mobileAvatars) mobileAvatars.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">কেউ অনলাইনে নেই</span>';
       return;
     }
 
-    const maxShow = 5;
-    let html = others.slice(0, maxShow).map(u => {
+    const makeAvatarHtml = (u) => {
       const cached = usersPhotoCache[u.username] || {};
       const photo = cached.photo || '';
       const avatar = photo.startsWith('data:image')
@@ -940,12 +962,25 @@
           ${badgeHtml}
         </div>
       `;
-    }).join('');
+    };
 
+    // Topbar version (max 5)
+    const maxShow = 5;
+    let topHtml = others.slice(0, maxShow).map(makeAvatarHtml).join('');
     if (others.length > maxShow) {
-      html += `<span class="online-more">+${others.length - maxShow}</span>`;
+      topHtml += `<span class="online-more">+${others.length - maxShow}</span>`;
     }
-    onlineBar.innerHTML = html;
+    onlineBar.innerHTML = topHtml;
+
+    // Mobile strip version (সব অনলাইন ইউজার, max 10)
+    if (mobileAvatars) {
+      const maxMob = 10;
+      let mobHtml = others.slice(0, maxMob).map(makeAvatarHtml).join('');
+      if (others.length > maxMob) {
+        mobHtml += `<span class="online-more">+${others.length - maxMob}</span>`;
+      }
+      mobileAvatars.innerHTML = mobHtml;
+    }
   }
 
   function listenPresence() {
