@@ -51,7 +51,7 @@
     white-space: nowrap;
   }
 
-  /* ---------- ONLINE PRESENCE (Topbar) ---------- */
+  /* ---------- ONLINE PRESENCE + UNREAD BADGE ---------- */
   .online-bar { display: flex; align-items: center; gap: 5px; margin-right: 4px; }
   .online-avatar-wrap { position: relative; display: inline-block; cursor: pointer; transition: transform .15s; }
   .online-avatar-wrap:hover { transform: scale(1.1); }
@@ -81,7 +81,7 @@
 
   /* ---------- MOBILE ONLINE STRIP ---------- */
   .mobile-online-strip {
-    display: none; /* desktop-e lukano thakbe */
+    display: none;
     align-items: center; gap: 8px; flex-wrap: wrap;
     background: var(--card); border: 1px solid var(--border);
     border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
@@ -309,11 +309,16 @@
   }
   .comment-author { font-size: 12.5px; font-weight: 700; color: var(--text); }
   .comment-time { font-size: 10.5px; color: var(--text-muted); margin-left: auto; }
-  .comment-text { font-size: 13px; color: var(--text); word-break: break-word; }
-  .comment-img {
-    max-width: 100%; max-height: 140px; border-radius: 8px; margin-top: 6px;
-    display: block; border: 1px solid var(--border);
+  .comment-text { font-size: 13px; color: var(--text); word-break: break-word; line-height: 1.6; }
+  .comment-text a {
+    color: #38bdf8; text-decoration: underline; word-break: break-all;
   }
+  .comment-img {
+    max-width: 100%; max-height: 150px; border-radius: 8px; margin-top: 6px;
+    display: block; border: 1px solid var(--border); cursor: zoom-in;
+    transition: opacity .15s;
+  }
+  .comment-img:hover { opacity: .88; }
   .comment-del {
     background: transparent; border: none; color: #ef4444;
     font-size: 12px; cursor: pointer; padding: 2px 4px; border-radius: 4px;
@@ -322,7 +327,7 @@
 
   .comment-form { display: flex; flex-direction: column; gap: 8px; }
   .comment-form textarea {
-    width: 100%; min-height: 56px; padding: 8px 10px;
+    width: 100%; min-height: 60px; padding: 8px 10px;
     background: var(--bg); border: 1px solid var(--border);
     border-radius: 8px; color: var(--text); font-size: 13px;
     resize: vertical; font-family: inherit;
@@ -330,6 +335,7 @@
   .comment-form textarea:focus { outline: none; border-color: var(--accent); }
   .comment-attach-row {
     display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted);
+    flex-wrap: wrap;
   }
   .comment-attach-row label {
     cursor: pointer; background: var(--bg); border: 1px solid var(--border);
@@ -347,6 +353,30 @@
     color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
   }
   .comment-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .paste-hint {
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  /* ---------- IMAGE LIGHTBOX ---------- */
+  .lightbox-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1200; padding: 20px; cursor: zoom-out;
+  }
+  .lightbox-overlay.open { display: flex; }
+  .lightbox-img {
+    max-width: 95vw; max-height: 90vh; border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.7); border: 2px solid #38bdf8;
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: fixed; top: 18px; right: 22px;
+    background: #ef4444; color: #fff; border: none;
+    width: 38px; height: 38px; border-radius: 50%; font-size: 20px;
+    font-weight: 800; cursor: pointer; z-index: 1300;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
 
   /* ---------- RICH NOTEPAD ---------- */
   .notepad-layout { display: flex; gap: 16px; height: calc(100vh - 190px); min-height: 520px; }
@@ -511,7 +541,6 @@
   @media (max-width: 900px) {
     .topbar { padding: 0 8px; gap: 4px; }
     .brand { display: none; }
-    /* টপবারের অনলাইন বার মোবাইলে লুকিয়ে রাখি, নিচে আলাদা স্ট্রিপ থাকবে */
     .online-bar { display: none; }
     .top-actions { gap: 4px; }
     .top-actions .icon-btn, .top-actions .btn-danger { padding: 5px 7px; font-size: 11px; }
@@ -540,7 +569,6 @@
     .notepad-editor-panel { min-height: 360px; }
     .chat-widget { width: calc(100vw - 30px); left: 15px; bottom: 15px; }
 
-    /* মোবাইলে অনলাইন স্ট্রিপ দেখাবে */
     .mobile-online-strip { display: flex; }
   }
 </style>
@@ -587,7 +615,6 @@
       <button class="icon-btn" id="uploadBtnMain" onclick="openUploadModal()" style="display:none;">📤 Upload HTML Section</button>
     </div>
 
-    <!-- মোবাইল অনলাইন স্ট্রিপ -->
     <div class="mobile-online-strip" id="mobileOnlineStrip">
       <span class="strip-label">🟢 Online Now</span>
       <div class="strip-avatars" id="mobileOnlineAvatars"></div>
@@ -630,12 +657,13 @@
           <p style="color:var(--text-muted);font-size:13px;">Loading comments...</p>
         </div>
         <form class="comment-form" id="commentForm">
-          <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+          <textarea id="commentInput" placeholder="Write a comment... (paste screenshot with Ctrl+V)"></textarea>
           <div class="comment-attach-row">
             <label for="commentImageInput">📷 Attach Image</label>
             <input type="file" id="commentImageInput" accept="image/*">
             <img id="commentImgPreview" alt="preview">
             <button type="button" id="removeImgBtn" onclick="clearCommentImage()" style="display:none;background:transparent;border:none;color:#ef4444;cursor:pointer;font-size:12px;">✕ Remove</button>
+            <span class="paste-hint">or press Ctrl+V to paste screenshot</span>
           </div>
           <button type="submit" id="commentSubmitBtn">Post Comment</button>
         </form>
@@ -715,6 +743,12 @@
     <input type="text" id="chatInput" placeholder="Type message..." autocomplete="off">
     <button type="submit">Send</button>
   </form>
+</div>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" class="lightbox-img" src="" alt="Full preview">
 </div>
 
 <!-- MODALS -->
@@ -814,6 +848,19 @@
     initApp();
   }
 
+  // ================= LIGHTBOX =================
+  window.openLightbox = function(src) {
+    const overlay = document.getElementById('lightboxOverlay');
+    const img = document.getElementById('lightboxImg');
+    img.src = src;
+    overlay.classList.add('open');
+  };
+
+  window.closeLightbox = function() {
+    document.getElementById('lightboxOverlay').classList.remove('open');
+    document.getElementById('lightboxImg').src = '';
+  };
+
   // ================= TONG TONG SOUND =================
   let audioCtx = null;
   function unlockAudio() {
@@ -850,7 +897,7 @@
       const now = ctx.currentTime;
       makeTone(now, 987.77, 0.3);
       makeTone(now + 0.35, 783.99, 0.42);
-    } catch (e) { console.warn('Sound failed:', e); }
+    } catch (e) {}
   }
 
   // ================= ONLINE PRESENCE + CHAT =================
@@ -964,7 +1011,6 @@
       `;
     };
 
-    // Topbar version (max 5)
     const maxShow = 5;
     let topHtml = others.slice(0, maxShow).map(makeAvatarHtml).join('');
     if (others.length > maxShow) {
@@ -972,7 +1018,6 @@
     }
     onlineBar.innerHTML = topHtml;
 
-    // Mobile strip version (সব অনলাইন ইউজার, max 10)
     if (mobileAvatars) {
       const maxMob = 10;
       let mobHtml = others.slice(0, maxMob).map(makeAvatarHtml).join('');
@@ -1207,6 +1252,20 @@
 
   function escapeHtml(str) {
     return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Pretty formatter for comments: newlines -> <br>, URLs -> clickable <a>
+  function formatCommentHtml(text) {
+    let safe = escapeHtml(text || '');
+    safe = safe.replace(/\r?\n/g, '<br>');
+    // Auto-link URLs
+    const urlRegex = /(https?:\/\/[^\s<]+)/g;
+    safe = safe.replace(urlRegex, (url) => {
+      const cleanUrl = url.replace(/[.,;:!?)]+$/g, '');
+      const trailing = url.slice(cleanUrl.length);
+      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
+    });
+    return safe;
   }
 
   async function loadTopProfile() {
@@ -1553,26 +1612,18 @@
     } catch (err) { alert('Delete failed: ' + err.message); }
   };
 
-  // ================= COMMENTS =================
+  // ================= COMMENTS (WITH LINKS, PASTE & LIGHTBOX) =================
   let activeCommentsSectionId = null;
   let pendingCommentImageBase64 = null;
 
-  window.clearCommentImage = function() {
-    pendingCommentImageBase64 = null;
-    document.getElementById('commentImageInput').value = '';
-    document.getElementById('commentImgPreview').style.display = 'none';
-    document.getElementById('removeImgBtn').style.display = 'none';
-  };
-
-  document.getElementById('commentImageInput').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+  function processImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = function(ev) {
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement('canvas');
-        const maxW = 500;
+        const maxW = 600;
         let w = img.width, h = img.height;
         if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
         canvas.width = w; canvas.height = h;
@@ -1586,6 +1637,30 @@
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  window.clearCommentImage = function() {
+    pendingCommentImageBase64 = null;
+    document.getElementById('commentImageInput').value = '';
+    document.getElementById('commentImgPreview').style.display = 'none';
+    document.getElementById('removeImgBtn').style.display = 'none';
+  };
+
+  document.getElementById('commentImageInput').addEventListener('change', function(e) {
+    processImageFile(e.target.files[0]);
+  });
+
+  // Paste screenshot directly into comment textarea
+  document.getElementById('commentInput').addEventListener('paste', function(e) {
+    const items = (e.clipboardData || window.clipboardData).items;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        const file = items[i].getAsFile();
+        processImageFile(file);
+        e.preventDefault();
+        return;
+      }
+    }
   });
 
   async function loadComments(sectionId) {
@@ -1614,7 +1689,7 @@
           : makeInitialAvatar(c.authorName || c.username || 'U');
         const timeStr = c.createdAt ? new Date(c.createdAt).toLocaleString() : '';
         const imgHtml = (c.image && c.image.startsWith('data:image')) 
-          ? `<img src="${c.image}" class="comment-img" alt="comment image">` 
+          ? `<img src="${c.image}" class="comment-img" alt="comment image" onclick="event.stopPropagation(); openLightbox('${c.image}')">` 
           : '';
         return `
           <div class="comment-item">
@@ -1624,7 +1699,7 @@
               <span class="comment-time">${timeStr}</span>
               ${window.IS_ADMIN ? `<button class="comment-del" onclick="deleteComment('${c.id}')" title="Delete">🗑️</button>` : ''}
             </div>
-            <div class="comment-text">${escapeHtml(c.text)}</div>
+            <div class="comment-text">${formatCommentHtml(c.text)}</div>
             ${imgHtml}
           </div>
         `;
