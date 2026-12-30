@@ -565,6 +565,7 @@
     <div class="dash-header" style="margin-bottom:12px;">
       <div>
         <h1>📁 My Documents</h1>
+        <p>সব ইউজার তাদের গুরুত্বপূর্ণ ডকুমেন্ট আপলোড, ভিউ, রিনেম, ডাউনলোড, এক্সটেনশন/সাইজ পরিবর্তন ও ডিলিট করতে পারবে।</p>
       </div>
     </div>
     <div class="docs-toolbar" id="folderToolbar"></div>
@@ -1891,7 +1892,7 @@
     });
   }
 
-  // ================= MY DOCUMENTS =================
+  // ================= MY DOCUMENTS (Everyone can Delete, Change Ext, Resize) =================
   let docsCache = [];
   let currentFolder = 'All Documents';
   let docUnsub = null;
@@ -1955,7 +1956,6 @@
       const ext = (d.name.split('.').pop() || '').toLowerCase();
       const icon = getFileIcon(ext);
       const sizeKb = d.size ? (d.size / 1024).toFixed(1) + ' KB' : '';
-      const isAdmin = window.IS_ADMIN;
       return `
         <div class="doc-card" onclick="openDocCard('${d.id}')">
           <div class="doc-icon">${icon}</div>
@@ -1965,7 +1965,9 @@
             <button class="tiny-btn" onclick="event.stopPropagation(); viewDocument('${d.id}')">👁️ View</button>
             <button class="tiny-btn" onclick="event.stopPropagation(); openRenameDocModal('${d.id}')">✏️ Rename</button>
             <button class="tiny-btn" onclick="event.stopPropagation(); downloadDocument('${d.id}')">⬇️ Download</button>
-            ${isAdmin ? `<button class="tiny-btn del" onclick="event.stopPropagation(); deleteDocument('${d.id}')">🗑️ Delete</button>` : ''}
+            <button class="tiny-btn" onclick="event.stopPropagation(); openChangeExtModal('${d.id}')">🔧 Ext</button>
+            <button class="tiny-btn" onclick="event.stopPropagation(); openChangeSizeModal('${d.id}')">📐 Size</button>
+            <button class="tiny-btn del" onclick="event.stopPropagation(); deleteDocument('${d.id}')">🗑️ Delete</button>
           </div>
         </div>`;
     }).join('');
@@ -2077,15 +2079,15 @@
     } else {
       preview = `<p style="color:var(--text-muted);">এই ফাইলটি সরাসরি প্রিভিউ করা যাবে না। ডাউনলোড করে দেখুন।</p>`;
     }
-    const adminControls = window.IS_ADMIN ? `
+    const toolsHtml = `
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-        <h4 style="font-size:13px;color:var(--accent);margin-bottom:8px;">🔒 Admin Tools</h4>
+        <h4 style="font-size:13px;color:var(--accent);margin-bottom:8px;">🛠️ Document Tools</h4>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="tiny-btn" onclick="openChangeExtModal('${documentItem.id}')">🔧 Change Extension</button>
           <button class="tiny-btn" onclick="openChangeSizeModal('${documentItem.id}')">📐 Change Size</button>
           <button class="tiny-btn del" onclick="deleteDocument('${documentItem.id}')">🗑️ Delete</button>
         </div>
-      </div>` : '';
+      </div>`;
     body.innerHTML = `
       <div class="doc-meta" style="margin-bottom:10px;">📁 ${escapeHtml(documentItem.folder || 'All Documents')} · ${documentItem.size ? (documentItem.size/1024).toFixed(1)+' KB' : ''} · Owner: ${escapeHtml(documentItem.ownerName || documentItem.owner)}</div>
       ${preview}
@@ -2093,7 +2095,7 @@
         <button class="btn-primary" onclick="downloadDocument('${documentItem.id}')">⬇️ Download</button>
         <button class="btn-cancel" onclick="closeModal('docViewModal'); openRenameDocModal('${documentItem.id}')">✏️ Rename</button>
       </div>
-      ${adminControls}
+      ${toolsHtml}
     `;
     document.getElementById('docViewModal').classList.add('open');
   };
@@ -2160,7 +2162,6 @@
   };
 
   window.deleteDocument = async function(id) {
-    if (!window.IS_ADMIN) { alert('Only admin can delete documents.'); return; }
     if (!confirm('Delete this document?')) return;
     try {
       await deleteDoc(doc(db, "documents", id));
@@ -2169,9 +2170,8 @@
     } catch (err) { alert('Delete failed: ' + err.message); }
   };
 
-  // ================= CHANGE EXTENSION (Dropdown Modal + Save as New) =================
+  // ================= CHANGE EXTENSION (Everyone can use) =================
   window.openChangeExtModal = function(id) {
-    if (!window.IS_ADMIN) return;
     const documentItem = docsCache.find(d => d.id === id);
     if (!documentItem) return;
     currentActionDocId = id;
@@ -2188,7 +2188,7 @@
   };
 
   window.confirmChangeExt = async function() {
-    if (!window.IS_ADMIN || !currentActionDocId) return;
+    if (!currentActionDocId) return;
     const documentItem = docsCache.find(d => d.id === currentActionDocId);
     if (!documentItem) return;
 
@@ -2228,9 +2228,8 @@
     }
   };
 
-  // ================= CHANGE SIZE (Dropdown Modal + Save as New) =================
+  // ================= CHANGE SIZE (Everyone can use) =================
   window.openChangeSizeModal = function(id) {
-    if (!window.IS_ADMIN) return;
     const documentItem = docsCache.find(d => d.id === id);
     if (!documentItem) return;
     currentActionDocId = id;
@@ -2241,7 +2240,7 @@
   };
 
   window.confirmChangeSize = async function() {
-    if (!window.IS_ADMIN || !currentActionDocId) return;
+    if (!currentActionDocId) return;
     const documentItem = docsCache.find(d => d.id === currentActionDocId);
     if (!documentItem) return;
 
