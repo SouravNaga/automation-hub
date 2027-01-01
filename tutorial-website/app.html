@@ -297,7 +297,25 @@
     cursor: zoom-in; display: inline-block; margin: 6px 0; transition: box-shadow .15s;
   }
   .rich-editor-content img:hover { box-shadow: 0 0 0 2px #38bdf8; }
+  .rich-editor-content a { color: #38bdf8; text-decoration: underline; cursor: pointer; }
   .editor-statusbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #252526; border-top: 1px solid #333; }
+
+  /* ---------- MEETING LINK CARDS INSIDE NOTES ---------- */
+  .meeting-card {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: 10px; margin: 8px 4px 8px 0;
+    background: #252526; border: 1px solid #4a4a4a;
+    cursor: pointer; text-decoration: none; color: #e2e8f0;
+    transition: all .15s; vertical-align: middle;
+  }
+  .meeting-card:hover { border-color: #38bdf8; background: #2d2d30; transform: translateY(-2px); }
+  .meeting-card img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; margin: 0; border: none; }
+  .meeting-card .mc-text { font-size: 13px; font-weight: 600; color: #fff; }
+  .meeting-card .mc-sub { font-size: 10.5px; color: #9ca3af; display: block; }
+  .meeting-card .mc-edit {
+    margin-left: 6px; background: #3c3c3c; border: none; color: #facc15;
+    padding: 2px 6px; border-radius: 4px; font-size: 11px; cursor: pointer;
+  }
 
   /* ---------- EMOJI PICKER ---------- */
   .emoji-picker-panel {
@@ -313,6 +331,25 @@
   }
   .emoji-picker-panel button:hover { background: #3c3c3c; }
   .emoji-wrapper { position: relative; display: inline-block; }
+
+  /* ---------- MEETING PICKER PANEL ---------- */
+  .meeting-picker-panel {
+    position: absolute; top: 100%; left: 0; margin-top: 4px;
+    background: #252526; border: 1px solid #4a4a4a; border-radius: 10px;
+    padding: 12px; display: none; z-index: 110; width: 260px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .meeting-picker-panel.open { display: block; }
+  .meeting-picker-panel h4 { font-size: 12.5px; color: #38bdf8; margin-bottom: 8px; }
+  .meeting-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .meeting-app-btn {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: #3c3c3c; border: 1px solid #4a4a4a; border-radius: 8px;
+    cursor: pointer; color: #e2e8f0; font-size: 12.5px; font-weight: 600;
+    transition: all .15s;
+  }
+  .meeting-app-btn:hover { border-color: #38bdf8; background: #2d2d30; }
+  .meeting-app-btn img { width: 22px; height: 22px; border-radius: 4px; }
 
   /* ---------- FULLSCREEN NOTEPAD MODAL ---------- */
   .fullscreen-note-modal {
@@ -578,6 +615,29 @@
           <button onclick="insertLink()" title="Insert Link">🔗</button>
           <button onclick="insertNoteImage()" title="Insert Image">🖼️ Image</button>
           <button onclick="execCmd('removeFormat')" title="Clear Formatting">🧹</button>
+          
+          <!-- MEETING LINK PICKER -->
+          <span class="emoji-wrapper">
+            <button onclick="toggleMeetingPicker('meetingPicker')" title="Meeting Links" style="background:#1e40af;border-color:#2563eb;color:#fff;">🔗 Meeting</button>
+            <div id="meetingPicker" class="meeting-picker-panel">
+              <h4>Select Meeting App</h4>
+              <div class="meeting-app-grid">
+                <button class="meeting-app-btn" onclick="insertMeetingCard('google_meet')">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Google_Meet_icon_%282020%29.svg" alt="Meet"> Google Meet
+                </button>
+                <button class="meeting-app-btn" onclick="insertMeetingCard('teams')">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Microsoft_Office_Teams_%282018%E2%80%93present%29.svg" alt="Teams"> Teams
+                </button>
+                <button class="meeting-app-btn" onclick="insertMeetingCard('whatsapp')">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> WhatsApp
+                </button>
+                <button class="meeting-app-btn" onclick="insertMeetingCard('zoom')">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/Zoom_Communications_Logo.svg" alt="Zoom"> Zoom
+                </button>
+              </div>
+            </div>
+          </span>
+
           <!-- EMOJI PICKER -->
           <span class="emoji-wrapper">
             <button onclick="toggleEmojiPicker('noteEmojiPicker')" title="Emoji">😀 Emoji</button>
@@ -608,7 +668,7 @@
               <button onclick="insertEmoji('🔔')" title="Bell">🔔</button>
             </div>
           </span>
-          <!-- FULLSCREEN BUTTON -->
+
           <button onclick="openFullscreenNote()" title="Full Screen" style="margin-left:auto;background:#0e639c;border-color:#1177bb;color:#fff;">⛶ Full Screen</button>
           <input type="file" id="noteImageInput" accept="image/*" style="display:none;" onchange="handleNoteImageFile(event)">
         </div>
@@ -674,6 +734,29 @@
     <button onclick="fsInsertLink()" title="Insert Link">🔗</button>
     <button onclick="fsInsertNoteImage()" title="Insert Image">🖼️ Image</button>
     <button onclick="fsExecCmd('removeFormat')" title="Clear Formatting">🧹</button>
+    
+    <!-- FS MEETING PICKER -->
+    <span class="emoji-wrapper">
+      <button onclick="toggleMeetingPicker('fsMeetingPicker')" title="Meeting Links" style="background:#1e40af;border-color:#2563eb;color:#fff;">🔗 Meeting</button>
+      <div id="fsMeetingPicker" class="meeting-picker-panel">
+        <h4>Select Meeting App</h4>
+        <div class="meeting-app-grid">
+          <button class="meeting-app-btn" onclick="fsInsertMeetingCard('google_meet')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Google_Meet_icon_%282020%29.svg" alt="Meet"> Google Meet
+          </button>
+          <button class="meeting-app-btn" onclick="fsInsertMeetingCard('teams')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Microsoft_Office_Teams_%282018%E2%80%93present%29.svg" alt="Teams"> Teams
+          </button>
+          <button class="meeting-app-btn" onclick="fsInsertMeetingCard('whatsapp')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> WhatsApp
+          </button>
+          <button class="meeting-app-btn" onclick="fsInsertMeetingCard('zoom')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/Zoom_Communications_Logo.svg" alt="Zoom"> Zoom
+          </button>
+        </div>
+      </div>
+    </span>
+
     <span class="emoji-wrapper">
       <button onclick="toggleEmojiPicker('fsEmojiPicker')" title="Emoji">😀 Emoji</button>
       <div id="fsEmojiPicker" class="emoji-picker-panel">
@@ -927,6 +1010,26 @@
   </div>
 </div>
 
+<!-- MEETING LINK INPUT MODAL -->
+<div class="modal-overlay" id="meetingLinkModal">
+  <div class="modal">
+    <h2 id="meetingModalTitle">🔗 Insert Meeting Link</h2>
+    <div class="input-group">
+      <label>Meeting URL</label>
+      <input type="text" id="meetingUrlInput" placeholder="https://meet.google.com/xxx-xxxx-xxx">
+    </div>
+    <div class="input-group">
+      <label>Display Label (optional)</label>
+      <input type="text" id="meetingLabelInput" placeholder="e.g., Daily Standup">
+    </div>
+    <p id="meetingModalMsg" style="font-size:13px;min-height:18px;color:#f87171;"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('meetingLinkModal')">Cancel</button>
+      <button class="btn-primary" onclick="confirmInsertMeetingCard()">Insert</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { 
@@ -967,7 +1070,6 @@
       } else if (saved.view === 'docs') {
         window.openMyDocuments();
       } else if (saved.view === 'section' && saved.sectionId) {
-        // Wait until sections load
         setTimeout(() => {
           if (sectionsCache.some(s => s.id === saved.sectionId)) {
             window.openSection(saved.sectionId);
@@ -1180,7 +1282,7 @@
     await clearAllMyTempChats();
     await setPresence(false);
     localStorage.removeItem('currentUser');
-    localStorage.removeItem('currentView'); // Clear view on logout
+    localStorage.removeItem('currentView');
     window.location.href = 'index.html';
   }
   window.logout = logout;
@@ -1370,10 +1472,17 @@
       if (dd.classList.contains('open') && !btn && !dd.contains(e.target)) dd.classList.remove('open');
     });
     document.getElementById('noteEditor').addEventListener('click', (e) => {
-      if (e.target.tagName === 'IMG') openLightbox(e.target.src);
+      if (e.target.tagName === 'IMG') {
+        // Check if image is inside meeting card (has onclick="event.stopPropagation()" or parent is meeting-card)
+        if (e.target.closest('.meeting-card')) return;
+        openLightbox(e.target.src);
+      }
     });
     document.getElementById('fsNoteEditor').addEventListener('click', (e) => {
-      if (e.target.tagName === 'IMG') openLightbox(e.target.src);
+      if (e.target.tagName === 'IMG') {
+        if (e.target.closest('.meeting-card')) return;
+        openLightbox(e.target.src);
+      }
     });
     document.getElementById('detailContent').addEventListener('click', (e) => {
       if (e.target.tagName === 'IMG') openLightbox(e.target.src);
@@ -1540,7 +1649,7 @@
     if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
   };
 
-  // ================= NOTEPAD + AUTO SAVE + EMOJI + FULLSCREEN =================
+  // ================= NOTEPAD + AUTO SAVE + EMOJI + FULLSCREEN + MEETING =================
   let notesCache = [], currentNoteId = null;
   let autoSaveTimer = null, lastSavedContent = '', lastSavedTitle = '';
   const AUTO_SAVE_DELAY = 1500;
@@ -1577,12 +1686,202 @@
     document.querySelectorAll('.emoji-picker-panel').forEach(p => p.classList.remove('open'));
     fsScheduleAutoSave();
   };
-  // Close emoji picker when clicking outside
+  // Close pickers when clicking outside
   document.addEventListener('click', function(e) {
     if (!e.target.closest('.emoji-wrapper')) {
-      document.querySelectorAll('.emoji-picker-panel').forEach(p => p.classList.remove('open'));
+      document.querySelectorAll('.emoji-picker-panel, .meeting-picker-panel').forEach(p => p.classList.remove('open'));
     }
   });
+
+  // Meeting Picker
+  let currentMeetingAppType = 'google_meet';
+  let currentMeetingEditor = null; // editorEl or fsEditorEl
+  const meetingApps = {
+    google_meet: {
+      name: 'Google Meet',
+      icon: 'https://upload.wikimedia.org/wikipedia/commons/9/9b/Google_Meet_icon_%282020%29.svg',
+      placeholder: 'https://meet.google.com/xxx-xxxx-xxx'
+    },
+    teams: {
+      name: 'Microsoft Teams',
+      icon: 'https://upload.wikimedia.org/wikipedia/commons/c/c9/Microsoft_Office_Teams_%282018%E2%80%93present%29.svg',
+      placeholder: 'https://teams.microsoft.com/l/meetup-join/...'
+    },
+    whatsapp: {
+      name: 'WhatsApp',
+      icon: 'https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg',
+      placeholder: 'https://chat.whatsapp.com/...'
+    },
+    zoom: {
+      name: 'Zoom',
+      icon: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Zoom_Communications_Logo.svg',
+      placeholder: 'https://zoom.us/j/...'
+    }
+  };
+
+  window.toggleMeetingPicker = function(pickerId) {
+    const el = document.getElementById(pickerId);
+    document.querySelectorAll('.meeting-picker-panel, .emoji-picker-panel').forEach(p => { if (p.id !== pickerId) p.classList.remove('open'); });
+    el.classList.toggle('open');
+  };
+
+  window.insertMeetingCard = function(appType) {
+    currentMeetingAppType = appType;
+    currentMeetingEditor = editorEl;
+    document.querySelectorAll('.meeting-picker-panel').forEach(p => p.classList.remove('open'));
+    document.getElementById('meetingModalTitle').textContent = `🔗 Insert ${meetingApps[appType].name} Link`;
+    document.getElementById('meetingUrlInput').value = '';
+    document.getElementById('meetingUrlInput').placeholder = meetingApps[appType].placeholder;
+    document.getElementById('meetingLabelInput').value = '';
+    document.getElementById('meetingModalMsg').textContent = '';
+    document.getElementById('meetingLinkModal').classList.add('open');
+  };
+
+  window.fsInsertMeetingCard = function(appType) {
+    currentMeetingAppType = appType;
+    currentMeetingEditor = fsEditorEl;
+    document.querySelectorAll('.meeting-picker-panel').forEach(p => p.classList.remove('open'));
+    document.getElementById('meetingModalTitle').textContent = `🔗 Insert ${meetingApps[appType].name} Link`;
+    document.getElementById('meetingUrlInput').value = '';
+    document.getElementById('meetingUrlInput').placeholder = meetingApps[appType].placeholder;
+    document.getElementById('meetingLabelInput').value = '';
+    document.getElementById('meetingModalMsg').textContent = '';
+    document.getElementById('meetingLinkModal').classList.add('open');
+  };
+
+  window.confirmInsertMeetingCard = function() {
+    let url = document.getElementById('meetingUrlInput').value.trim();
+    const label = document.getElementById('meetingLabelInput').value.trim();
+    const msg = document.getElementById('meetingModalMsg');
+    if (!url) { msg.textContent = '❌ URL required'; return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+    const app = meetingApps[currentMeetingAppType];
+    const displayLabel = label || app.name;
+    const cardId = 'mc-' + Date.now();
+    const html = `
+      <a class="meeting-card" id="${cardId}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" contenteditable="false"
+         data-meeting-app="${currentMeetingAppType}" data-meeting-label="${escapeHtml(label)}">
+        <img src="${app.icon}" alt="${app.name}">
+        <span>
+          <span class="mc-text">${escapeHtml(displayLabel)}</span>
+          <span class="mc-sub">${escapeHtml(app.name)} — Click to Join</span>
+        </span>
+        <button class="mc-edit" onclick="event.preventDefault(); event.stopPropagation(); editMeetingCard('${cardId}')" title="Edit Link">✏️</button>
+      </a><br>`;
+
+    if (currentMeetingEditor) {
+      currentMeetingEditor.focus();
+      document.execCommand('insertHTML', false, html);
+    }
+    closeModal('meetingLinkModal');
+    if (currentMeetingEditor === fsEditorEl) fsScheduleAutoSave(); else scheduleAutoSave();
+  };
+
+  window.editMeetingCard = function(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const oldUrl = card.getAttribute('href') || '';
+    const oldLabel = card.getAttribute('data-meeting-label') || '';
+    const appType = card.getAttribute('data-meeting-app') || 'google_meet';
+    currentMeetingAppType = appType;
+    currentMeetingEditor = (document.getElementById('fullscreenNoteModal').classList.contains('open')) ? fsEditorEl : editorEl;
+
+    document.getElementById('meetingModalTitle').textContent = `✏️ Edit ${meetingApps[appType].name} Link`;
+    document.getElementById('meetingUrlInput').value = oldUrl;
+    document.getElementById('meetingLabelInput').value = oldLabel;
+    document.getElementById('meetingModalMsg').textContent = '';
+    document.getElementById('meetingLinkModal').classList.add('open');
+
+    // Override confirm action temporarily
+    window._editingMeetingCardId = cardId;
+  };
+
+  // Override confirmInsertMeetingCard to handle edit if _editingMeetingCardId is set
+  const originalConfirmInsert = window.confirmInsertMeetingCard;
+  window.confirmInsertMeetingCard = function() {
+    if (window._editingMeetingCardId) {
+      const card = document.getElementById(window._editingMeetingCardId);
+      if (card) {
+        let url = document.getElementById('meetingUrlInput').value.trim();
+        const label = document.getElementById('meetingLabelInput').value.trim();
+        const msg = document.getElementById('meetingModalMsg');
+        if (!url) { msg.textContent = '❌ URL required'; return; }
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        card.setAttribute('href', url);
+        card.setAttribute('data-meeting-label', label);
+        const app = meetingApps[currentMeetingAppType];
+        const displayLabel = label || app.name;
+        card.querySelector('.mc-text').textContent = displayLabel;
+        closeModal('meetingLinkModal');
+        window._editingMeetingCardId = null;
+        if (currentMeetingEditor === fsEditorEl) fsScheduleAutoSave(); else scheduleAutoSave();
+        return;
+      }
+      window._editingMeetingCardId = null;
+    }
+    originalConfirmInsert();
+  };
+
+  // Auto-convert pasted/typed links to clickable links in note editors
+  function attachLinkAutoConversion(el) {
+    el.addEventListener('input', function() {
+      // Save caret position
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      if (range.startContainer.nodeType !== Node.TEXT_NODE) return;
+      const textNode = range.startContainer;
+      const text = textNode.nodeValue;
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      let match;
+      let changed = false;
+      // Only convert if not already inside an <a> tag
+      if (textNode.parentElement && textNode.parentElement.closest('a')) return;
+
+      // Simple replacement: find last URL in text node
+      const urls = [...text.matchAll(urlRegex)];
+      if (urls.length === 0) return;
+      const lastMatch = urls[urls.length - 1];
+      const url = lastMatch[0];
+      // Trim trailing punctuation
+      const cleanUrl = url.replace(/[.,;:!?)]+$/g, '');
+      if (!cleanUrl) return;
+
+      // If user just finished typing/pasting a URL (ends with space or at end)
+      const before = text.slice(0, lastMatch.index);
+      const after = text.slice(lastMatch.index + url.length);
+
+      // Replace only if the URL is not already an anchor
+      if (after === '' || /\s/.test(after[0])) {
+        const a = document.createElement('a');
+        a.href = cleanUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = cleanUrl;
+        const trailing = url.slice(cleanUrl.length);
+
+        const beforeNode = document.createTextNode(before);
+        const afterNode = document.createTextNode(trailing + after);
+
+        const parent = textNode.parentNode;
+        parent.insertBefore(beforeNode, textNode);
+        parent.insertBefore(a, textNode);
+        parent.insertBefore(afterNode, textNode);
+        parent.removeChild(textNode);
+
+        // Move caret after the link
+        const newRange = document.createRange();
+        newRange.setStart(afterNode, trailing.length);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        changed = true;
+      }
+    });
+  }
+  attachLinkAutoConversion(editorEl);
+  attachLinkAutoConversion(fsEditorEl);
 
   // Normal Editor Commands
   window.execCmd = function(cmd, val = null) { editorEl.focus(); document.execCommand(cmd, false, val); scheduleAutoSave(); };
@@ -1599,7 +1898,8 @@
   };
   window.insertLink = function() {
     editorEl.focus(); const url = prompt('Enter URL (https://...):'); if (!url) return;
-    document.execCommand('createLink', false, url);
+    const cleanUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+    document.execCommand('createLink', false, cleanUrl);
     scheduleAutoSave();
   };
 
@@ -1618,7 +1918,8 @@
   };
   window.fsInsertLink = function() {
     fsEditorEl.focus(); const url = prompt('Enter URL (https://...):'); if (!url) return;
-    document.execCommand('createLink', false, url);
+    const cleanUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+    document.execCommand('createLink', false, cleanUrl);
     fsScheduleAutoSave();
   };
 
@@ -1788,7 +2089,6 @@
   }
 
   async function performAutoSave() {
-    // Check which editor is active (fullscreen or normal)
     const isFullscreen = document.getElementById('fullscreenNoteModal').classList.contains('open');
     const activeTitleInput = isFullscreen ? document.getElementById('fsNoteTitleInput') : document.getElementById('noteTitleInput');
     const activeEditor = isFullscreen ? fsEditorEl : editorEl;
@@ -1857,7 +2157,6 @@
     }
   };
 
-  // Fullscreen Note Functions
   window.openFullscreenNote = function() {
     document.getElementById('fsNoteTitleInput').value = document.getElementById('noteTitleInput').value;
     fsEditorEl.innerHTML = editorEl.innerHTML;
@@ -1866,7 +2165,6 @@
   };
 
   window.closeFullscreenNote = async function() {
-    // Sync back before closing
     document.getElementById('noteTitleInput').value = document.getElementById('fsNoteTitleInput').value;
     editorEl.innerHTML = fsEditorEl.innerHTML;
     document.getElementById('fullscreenNoteModal').classList.remove('open');
@@ -1892,7 +2190,6 @@
         });
         currentNoteId = newId;
       }
-      // Sync back to normal editor too
       document.getElementById('noteTitleInput').value = title;
       editorEl.innerHTML = content;
       lastSavedTitle = title; lastSavedContent = content;
@@ -2160,6 +2457,9 @@
   window.closeModal = function(id) {
     document.getElementById(id).classList.remove('open');
     if (id === 'userModal') document.getElementById('userModalMsg').textContent = '';
+    if (id === 'meetingLinkModal') {
+      window._editingMeetingCardId = null;
+    }
   };
   window.addUser = async function() {
     const u = document.getElementById('newUsername').value.trim();
@@ -2492,7 +2792,6 @@
     } catch (err) { alert('Delete failed: ' + err.message); }
   };
 
-  // ================= CHANGE EXTENSION (Everyone can use) =================
   window.openChangeExtModal = function(id) {
     const documentItem = docsCache.find(d => d.id === id);
     if (!documentItem) return;
@@ -2550,7 +2849,6 @@
     }
   };
 
-  // ================= CHANGE SIZE (Everyone can use) =================
   window.openChangeSizeModal = function(id) {
     const documentItem = docsCache.find(d => d.id === id);
     if (!documentItem) return;
